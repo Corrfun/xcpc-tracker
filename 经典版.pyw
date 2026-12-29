@@ -152,9 +152,24 @@ RECENT_EDITION = {
     "枚举优化题单.md": "aaa51433e7e11b72c665f62b5dc18a55744f7f9b64787c32e369cf21efda8e05",
     "AdHoc题单.md": "35f2e3136ab8c6ebf2b2174d266537a5f0149bccd8800115910639207d8d4cd0"
 }
-EDITIONS = (PREVIOUS_EDITION, SPLIT_EDITION, TOPIC_EDITION, GRAPH_MATH_EDITION, NUMBER_THEORY_EDITION, ENUM_EDITION, MAP_EDITION, HIERARCHY_EDITION, RECENT_EDITION)
+ARC_EDITION = {
+    "AdHoc题单.md": "3f0d82260c5aeeb293aaa92e45aa4b28bfca31b56838c74cf38973f3409857ca",
+    "动态规划题单.md": "c2d21d01bb209c9657f1fa5b782ebc1cac61226f04984accf1e7ef08bc1602ae",
+    "博弈论题单.md": "8357ebbf33efe1ffbc3c1f55a2923ba22b5e3ebc402cb381e48851f25cabd4c3",
+    "图论题单.md": "791eee21b5aafef844b80de598d98a144d7c6a9c6c52087e99aae696a70d70a9",
+    "字符串题单.md": "0e991a6d54a121d7a00f5795413e1db17ecbe39deea11bf5f721d93f89ce91ba",
+    "数学题单.md": "95fda1a70c25f8eae50bcc20d118ed19e5e4a850487ef1a38b9a14b6677c6421",
+    "数据结构题单.md": "3c3529818e76fdfff4e66788f9e6c627d7a67876910f910c2a1fda79955ae373",
+    "枚举优化题单.md": "85ea156e1f13b7672b97ac1fad2f59a43cb1c6d906ef159c6bccff530d1d8298",
+    "计算几何题单.md": "d71aa757ae927e2a3a774619462eecbf9d13f58ee20ee8ac4bc0d4a2a7536229",
+    "贪心题单.md": "732c74268723f5fb66c8246d5a5bb9329b78fb33aaded9dcc9ab60fa4d70bab7"
+}
+EDITIONS = (PREVIOUS_EDITION, SPLIT_EDITION, TOPIC_EDITION, GRAPH_MATH_EDITION, NUMBER_THEORY_EDITION, ENUM_EDITION, MAP_EDITION, HIERARCHY_EDITION, RECENT_EDITION, ARC_EDITION)
 
 def upgrade_lists():
+    # 跨专题移动题目时，在替换任何文件前收集全部打卡。
+    done = {m[3] for stem in MODULES.values() if (ROOT / (stem + '.md')).exists()
+            for m in ROW.finditer((ROOT / (stem + '.md')).read_text('utf8')) if m[1] == '☑'}
     for filename in set().union(*EDITIONS):
         path = ROOT / filename
         if not path.is_file():
@@ -164,8 +179,6 @@ def upgrade_lists():
         template = ROW.sub(lambda m: m[0].replace('☑', '☐', 1), text)
         if hashlib.sha256(template.encode('utf8')).hexdigest() not in (version.get(filename) for version in EDITIONS):
             continue
-        done = {m[3] for stem in MODULES.values() if (ROOT / (stem + '.md')).exists()
-                for m in ROW.finditer((ROOT / (stem + '.md')).read_text('utf8')) if m[1] == '☑'}
         fresh = (BASE / 'examples' / filename).read_text('utf8')
         updated = ROW.sub(lambda m: m[0].replace('☐', '☑', 1) if m[3] in done else m[0], fresh)
         with tempfile.NamedTemporaryFile(dir=ROOT, delete=False) as f:

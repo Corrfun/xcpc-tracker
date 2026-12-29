@@ -11,23 +11,36 @@
 | ☐ | [CF1207B Square Filling](https://codeforces.com/problemset/problem/1207/B) | 枚举全为 1 的小方块，用覆盖结果反验原图 |
 | ☐ | [CF2290F Value Counters](https://codeforces.com/problemset/problem/2290/F) | 把计数器写成左侧较小数个数减右侧较大数个数，消去左侧较大数后直接还原位置 |
 | ☐ | [ABC216D Pair of Balls](https://atcoder.jp/contests/abc216/tasks/abc216_d) | 从暴露的颜色配对开始删除，检查是否会卡在环上 |
+| ☐ | [CF2245D2 Construct an Array (Hard Version)](https://codeforces.com/problemset/problem/2245/D2) | 从绝对值最大的数倒推，它决定所有相邻限制的符号，反复剥去只连一种限制的点再分配绝对值 |
 | ☐ | [ABC484D Move One Card Left](https://atcoder.jp/contests/abc484/tasks/abc484_d) | 对同一结果取首末不同位置作为唯一操作区间，数两端都发生变化的移法，原序列单算 |
 | ☐ | [CF1618F Reverse](https://codeforces.com/problemset/problem/1618/F) | 从目标二进制串反推，判断翻转及末尾补位能留下哪些核心片段 |
 | ☐ | [CF1644D Cross Coloring](https://codeforces.com/problemset/problem/1644/D) | 倒序看每次染色，判断是否至少留下一个可见格子 |
 | ☐ | [CF1638D Big Brush](https://codeforces.com/problemset/problem/1638/D) | 倒着擦除同色方块，只重新检查与它相交的方块 |
 
-## 02 操作不变量
+## 把操作改写成相邻交换
 
-把一次操作拆到单个位置上，先找永远改不掉的量，再证明剩下的差距都能消掉。
+原数组上的操作同时改了多个值，试着换成差分、相邻异或或交替变号。化为交换后，再看哪些元素能互相越过。
 
 | 完成 | 题目 | 主要训练点 |
 | :---: | --- | --- |
-| ☐ | [2025 ICPC 南京 C · Distributing Candies](https://qoj.ac/contest/2581#problem-C) | 小于 n 的正因子有多大，两项之和要达到 n 时还有多少选择 |
 | ☐ | [CF2278E Swap and Negate](https://codeforces.com/problemset/problem/2278/E) | 按下标奇偶给数组交替变号，把交换并取反还原成普通相邻交换，再分配正负号位置 |
+| ☐ | [CF2252D Array Replacement](https://codeforces.com/problemset/problem/2252/D) | 修改一个数等价于交换两侧差分，只有同奇偶差分能换，在每个连续同奇偶段内排序 |
+| ☐ | [ARC216A Reversi 3](https://atcoder.jp/contests/arc216/tasks/arc216_a) | 先取相邻异或，再翻转偶数位，把操作变成交换相邻的 01，检查首位并按顺序配对所有 1 |
+| ☐ | [ARC203B Swap If Equal Sum](https://atcoder.jp/contests/arc203/tasks/arc203_b) | 交换等和区间保持总和，找能将两个串化到同一标准形的局部交换，单独检查 1 不足两个的情形 |
+
+## 交换后仍然绑定的关系
+
+一次操作会同时移动哪些对象？先找始终不能拆开的组，再看组内方向和整个排列的奇偶性。
+
+| 完成 | 题目 | 主要训练点 |
+| :---: | --- | --- |
 | ☐ | [CF1365F Swaps Again](https://codeforces.com/problemset/problem/1365/F) | 对称位置总是一起移动，区分整对置换和对内翻转 |
 | ☐ | [CF1983D Swap Dilemma](https://codeforces.com/problemset/problem/1983/D) | 两个排列同步交换，比较置换奇偶性 |
 | ☐ | [ABC296F Simultaneous Swap](https://atcoder.jp/contests/abc296/tasks/abc296_f) | 两边的交换共用一个下标，试着让一边复原而另一边完成三循环，再考虑重复元素对奇偶性的影响 |
-| ☐ | [CF1630A And Matching](https://codeforces.com/problemset/problem/1630/A) | 利用互补数配对清空按位与，只改少数几对补出目标 |
+
+## 02 操作不变量
+
+先把一步操作写成对差分、排列或配对关系的影响。
 
 ## 03 把最优值改成判定
 
@@ -42,20 +55,41 @@
 
 ## 04 构造满足限制的方案
 
-先从限制最多的位置入手，看看其余部分能否使用统一的填法。
+先找必须保留的部分和可以自由调整的部分，构造完再核对边界和操作次数。
+
+### 先安排骨架，再补剩余位置
+
+找出限制最多的点或最难安放的数，先让其余位置服从同一种规则，再处理少量例外。
 
 | 完成 | 题目 | 主要训练点 |
 | :---: | --- | --- |
 | ☐ | [CF1627C Not Assigning](https://codeforces.com/problemset/problem/1627/C) | 从度数为三的点推出矛盾，在路径上交替赋质数 |
 | ☐ | [CF1559C Mocha and Hiking](https://codeforces.com/problemset/problem/1559/C) | 找到能把额外顶点插入有向链的位置，单独处理首尾 |
-| ☐ | [CF2271C XOR Problem](https://codeforces.com/problemset/problem/2271/C) | 改为构造前缀异或序列，比较同值第几次出现时收益归零，再安排相邻异或不超过上界 |
-| ☐ | [CF1325D Ehab the Xorcist](https://codeforces.com/problemset/problem/1325/D) | 按异或与总和的差分类，依次判断零个到三个数能否实现 |
-| ☐ | [ARC231B Three Mex](https://atcoder.jp/contests/arc231/tasks/arc231_b) | 先放入两个 mex 强制存在的数，检查是否已异或出禁值，再用同一个新高位补齐缺少的结果 |
 | ☐ | [CF1497C2 k-LCM (hard version)](https://codeforces.com/problemset/problem/1497/C2) | 先拆出若干个 1，把剩余问题压到三个数 |
-| ☐ | [CF1854A1 Dual (Easy Version)](https://codeforces.com/problemset/problem/1854/A1) | 先统一符号，再决定从哪一端做累加 |
-| ☐ | [CF1854A2 Dual (Hard Version)](https://codeforces.com/problemset/problem/1854/A2) | 分别核算两种统一符号方案的操作数，卡住更紧的上限 |
+| ☐ | [2025 ICPC 南京 C · Distributing Candies](https://qoj.ac/contest/2581#problem-C) | 小于 n 的正因子有多大，两项之和要达到 n 时还有多少选择 |
 | ☐ | [2025 ICPC 成都 A · A Lot of Paintings](https://qoj.ac/contest/2567#problem-A) | 把四舍五入反推成半开区间，选公共分母后分配剩余量 |
 | ☐ | [2025 CCPC 济南 K · Card Game](https://qoj.ac/contest/2693#problem-K) | 找第一张牌不可避免的失分，再安排后手出牌达到下界 |
+
+### 按位构造，避免互相干扰
+
+先写出每一位必须满足的条件。若不同部分组合后会多出不希望的结果，试着用额外高位把它们隔开。
+
+| 完成 | 题目 | 主要训练点 |
+| :---: | --- | --- |
+| ☐ | [CF1325D Ehab the Xorcist](https://codeforces.com/problemset/problem/1325/D) | 按异或与总和的差分类，依次判断零个到三个数能否实现 |
+| ☐ | [CF2271C XOR Problem](https://codeforces.com/problemset/problem/2271/C) | 改为构造前缀异或序列，比较同值第几次出现时收益归零，再安排相邻异或不超过上界 |
+| ☐ | [ARC231B Three Mex](https://atcoder.jp/contests/arc231/tasks/arc231_b) | 先放入两个 mex 强制存在的数，检查是否已异或出禁值，再用同一个新高位补齐缺少的结果 |
+| ☐ | [CF1630A And Matching](https://codeforces.com/problemset/problem/1630/A) | 利用互补数配对清空按位与，只改少数几对补出目标 |
+
+### 把操作次数压到上限内
+
+先找一组足以完成任务的基本操作，再给出最坏次数。若有两种对称方案，比较各自在哪种输入上更省。
+
+| 完成 | 题目 | 主要训练点 |
+| :---: | --- | --- |
+| ☐ | [CF1854A1 Dual (Easy Version)](https://codeforces.com/problemset/problem/1854/A1) | 先统一符号，再决定从哪一端做累加 |
+| ☐ | [CF1854A2 Dual (Hard Version)](https://codeforces.com/problemset/problem/1854/A2) | 分别核算两种统一符号方案的操作数，卡住更紧的上限 |
+| ☐ | [ARC218C Amidakuji](https://atcoder.jp/contests/arc218/tasks/arc218_c) | 交互先给出循环移位和交换前两项，用它们模拟冒泡排序，再对逆排列操作以生成目标排列 |
 
 ## 05 局部拼接构造
 
@@ -100,22 +134,36 @@
 | ☐ | [2024 ICPC 南京 G · Binary Tree](https://qoj.ac/contest/1828#problem-G) | 至多 ⌊log₂ n⌋ 问，比距离时要让相等分支也不超过一半 |
 | ☐ | [2024 ICPC 杭州 I · Identify Chord](https://qoj.ac/contest/1893#problem-I) | 最多 40 问，先找一段被弦缩短的路径，再定位两个端点 |
 
-### 还原隐藏信息
+### 用回答编码未知量
 
-先决定最终需要区分多少种情况。能批量询问时，让不同候选产生不同的回答序列。
+先数清有多少种情况需要区分，再让不同未知量对应不同的回答序列。若只问一次，就看回答本身能取多少个值。
 
 | 完成 | 题目 | 主要训练点 |
 | :---: | --- | --- |
-| ☐ | [CF1167B Lost Numbers](https://codeforces.com/problemset/problem/1167/B) | 最多 4 问，枚举排列并用已知乘积排除候选 |
 | ☐ | [ABC337E Bad Juice](https://atcoder.jp/contests/abc337/tasks/abc337_e) | 一次提交全部分组，用最少的二进制回答区分 N 个位置 |
 | ☐ | [CF2287A2 Yukari Yakumo and the Boundary Stones (Hard Version)](https://codeforces.com/problemset/problem/2287/A2) | 一次询问要区分 n+1 种初态，设计重复指令块，让最优前缀停在哪一块对应初始强度为二的石头数 |
+| ☐ | [CF1167B Lost Numbers](https://codeforces.com/problemset/problem/1167/B) | 最多 4 问，枚举排列并用已知乘积排除候选 |
+| ☐ | [CF1665D GCD Guess](https://codeforces.com/problemset/problem/1665/D) | 30 问，从低位向上构造两个偏移量，让 gcd 暴露下一位 |
+
+### 用重叠询问消去未知量
+
+让几次询问共用一部分对象，先求差值或相对关系，再找一个能确定绝对值的额外条件。
+
+| 完成 | 题目 | 主要训练点 |
+| :---: | --- | --- |
 | ☐ | [CF1556D Take a Guess](https://codeforces.com/problemset/problem/1556/D) | 最多 2n 问，用 AND 与 OR 求两数和，前三个位置联立 |
+| ☐ | [ABC313D Odd or Even](https://atcoder.jp/contests/abc313/tasks/abc313_d) | 最多 N 问，每次恰选奇数 K 个位置，先求相对关系再定绝对值 |
+| ☐ | [2025 ICPC 武汉 H · Restore the Array](https://qoj.ac/contest/2609#problem-H) | 至多 2n−2 问，把最大异或返回值还原成叶子，安排未知分支的探索顺序 |
+
+### 每次询问排除一批候选
+
+不必还原所有信息。证明每次回答至少能排除谁，再按最不利的回答顺序估算总次数。
+
+| 完成 | 题目 | 主要训练点 |
+| :---: | --- | --- |
 | ☐ | [CF2300E Pochita the Rock!](https://codeforces.com/problemset/problem/2300/E) | 只有最小值能区分最大和次大，先用一个基准分组，再跨组询问，每次排除一个极值候选 |
 | ☐ | [ARC233A Strange Subset Sum](https://atcoder.jp/contests/arc233/tasks/arc233_a) | 先按和为 N 的互补对分类，利用集合大小只查较小一组的补数，再证明无二元解时只需考虑三元解 |
-| ☐ | [ABC313D Odd or Even](https://atcoder.jp/contests/abc313/tasks/abc313_d) | 最多 N 问，每次恰选奇数 K 个位置，先求相对关系再定绝对值 |
-| ☐ | [CF1665D GCD Guess](https://codeforces.com/problemset/problem/1665/D) | 30 问，从低位向上构造两个偏移量，让 gcd 暴露下一位 |
 | ☐ | [2026 ICPC 成都 H · Hidden Order](https://qoj.ac/contest/4607#problem-H) | 至多 2n−3 问，严格大于返回否时还可能相等，按自适应回答验算 |
-| ☐ | [2025 ICPC 武汉 H · Restore the Array](https://qoj.ac/contest/2609#problem-H) | 至多 2n−2 问，把最大异或返回值还原成叶子，安排未知分支的探索顺序 |
 
 ### 图上移动与询问预算
 
@@ -123,6 +171,7 @@
 
 | 完成 | 题目 | 主要训练点 |
 | :---: | --- | --- |
+| ☐ | [CF2258C Far Cities](https://codeforces.com/problemset/problem/2258/C) | 两次找最远点，只问距离能否超过当前纪录，成功后逐次抬高阈值，用纪录总增量控制询问数 |
 | ☐ | [ABC305F Dungeon Explore](https://atcoder.jp/contests/abc305/tasks/abc305_f) | 最多移动 2N 次，把回溯也计入预算，到达终点立即停止 |
 | ☐ | [CF1534D Lost Tree](https://codeforces.com/problemset/problem/1534/D) | 至多 ⌈n/2⌉ 问，选奇层或偶层补齐边，记得根已经问过 |
 | ☐ | [ABC355E Guess the Sum](https://atcoder.jp/contests/abc355/tasks/abc355_e) | 必须达到最少询问次数，把合法区间当成前缀下标之间的边 |
