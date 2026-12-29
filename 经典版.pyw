@@ -110,6 +110,8 @@ GRAPH_MATH_EDITION = {
     "动态规划题单.md": "d79691cd16f73580fdc6d0d2f96efe5b861498c26c4eb9942554f4fc66e1b61c"
 }
 
+NUMBER_THEORY_EDITION = {"数学题单.md": "47594a88d002ecbb7fa2048a69d209140f0c21c54dde54d0f651190122559db5"}
+
 def upgrade_lists():
     for filename in PREVIOUS_EDITION.keys() | TOPIC_EDITION.keys() | GRAPH_MATH_EDITION.keys():
         path = ROOT / filename
@@ -118,7 +120,7 @@ def upgrade_lists():
         original = path.read_bytes()
         text = original.decode('utf-8-sig').replace('\r\n', '\n')
         template = ROW.sub(lambda m: m[0].replace('☑', '☐', 1), text)
-        if hashlib.sha256(template.encode('utf8')).hexdigest() not in (PREVIOUS_EDITION.get(filename), SPLIT_EDITION.get(filename), TOPIC_EDITION.get(filename), GRAPH_MATH_EDITION.get(filename)):
+        if hashlib.sha256(template.encode('utf8')).hexdigest() not in (PREVIOUS_EDITION.get(filename), SPLIT_EDITION.get(filename), TOPIC_EDITION.get(filename), GRAPH_MATH_EDITION.get(filename), NUMBER_THEORY_EDITION.get(filename)):
             continue
         done = {m[3] for stem in MODULES.values() if (ROOT / (stem + '.md')).exists()
                 for m in ROW.finditer((ROOT / (stem + '.md')).read_text('utf8')) if m[1] == '☑'}
