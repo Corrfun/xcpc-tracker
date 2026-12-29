@@ -11,6 +11,7 @@ const paintTopic = (() => {
     graph:['#9b304b','#cb4562','#ec7a63','#ba365a','#ffd2ad'],
     geo:  ['#145954','#1e8073','#5eab72','#147665','#d5ff9e'],
     game: ['#392576','#6042ad','#4b7acd','#5944ba','#a5ebff'],
+    greedy: ['#145738','#21824a','#72aa38','#197341','#e5ff9d'],
     idea: ['#92401d','#c45a22','#f79546','#b54b16','#ffe69a']
   };
   const path=(d,fill='none',width=2)=>`<path d="${d}" fill="${fill}" stroke-width="${width}"/>`;
@@ -55,6 +56,10 @@ const paintTopic = (() => {
       move(36,15,path('M-27 24h54v-9l-9-7-4-32 10-8v-25H13v10H5v-10H-5v10h-8v-10h-11v25l10 8-4 32-9 7Z',shade))+
       move(-25,7,path('M-41 34h79l-6-13C38-12 24-51-4-58l-18-13 2 20-26 29 10 12 26-10Q-9-6-30 6L-36 21Z',glass)+
         dot(-18,-34,3,'var(--start)')+'<g stroke="var(--middle)">'+path('M-36 21H32M0-48Q26-25 17 10','none',4)+'</g>'),
+    greedy:()=>[0,1,2,3].map(i=>move(i*49-75,47,
+      '<rect x="-17" y="'+(-14-i*19)+'" width="34" height="'+(27+i*19)+'" rx="6" fill="url(#shadeFill)"/>'+
+      '<rect x="-17" y="'+(-20-i*19)+'" width="34" height="'+(27+i*19)+'" rx="6" fill="url(#glass)"/>')).join('')+
+      path('M-99 5-49-37-14-18 73-70M43-73 73-70 62-42','none',6),
     idea:()=>Array.from({length:9},(_,i)=>move(0,-9,path('M0-55V-68','none',4),'rotate('+((i-4)*31)+')')).join('')+
       path('M-21 35C-21 19-45 15-45-14a45 45 0 1 1 90 0C45 15 21 19 21 35Z',glass)+
       '<g stroke="var(--start)">'+path('M-8 35V12L-20-6l11-5L0-1 9-11 20-6 8 12V35','none',4)+'</g>'+

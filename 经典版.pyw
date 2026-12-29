@@ -35,7 +35,7 @@ import webbrowser
 BASE = Path(__file__).resolve().parent
 ROOT = BASE / 'data'
 MODULES = {'数据结构':'数据结构题单', '字符串':'字符串题单', '数学':'数学题单', 'DP':'动态规划题单', '图论':'图论题单',
-           '计算几何':'计算几何题单', '博弈论':'博弈论题单', 'Ad Hoc':'AdHoc题单'}
+           '计算几何':'计算几何题单', '博弈论':'博弈论题单', '贪心':'贪心题单', 'Ad Hoc':'AdHoc题单'}
 ROW = re.compile(r'^\| ([☐☑]) \| \[(.*?)\]\(([^)]+)\) \| (.*?) \|\r?$',re.M)
 
 def load(folder=ROOT):
@@ -91,6 +91,11 @@ PREVIOUS_EDITION = {
     "AdHoc题单.md": "944805dc9d5ccdcf58473e3085179e4ca87cc56b979e5a38b32b0993d338dd0b"
 }
 
+SPLIT_EDITION = {
+    "数据结构题单.md": "a21fb197822f052e4e0f898e2042790132bf92f73053a9bae68a5bf8e13b8588",
+    "AdHoc题单.md": "e17e0974ba3ab93d9c72e513e71b8cc5ff99e416ad6bab5ef2bcac12a281b67a"
+}
+
 def upgrade_lists():
     for filename, digest in PREVIOUS_EDITION.items():
         path = ROOT / filename
@@ -99,7 +104,7 @@ def upgrade_lists():
         original = path.read_bytes()
         text = original.decode('utf-8-sig').replace('\r\n', '\n')
         template = ROW.sub(lambda m: m[0].replace('☑', '☐', 1), text)
-        if hashlib.sha256(template.encode('utf8')).hexdigest() != digest:
+        if hashlib.sha256(template.encode('utf8')).hexdigest() not in (digest, SPLIT_EDITION.get(filename)):
             continue
         done = {m[3] for stem in MODULES.values() if (ROOT / (stem + '.md')).exists()
                 for m in ROW.finditer((ROOT / (stem + '.md')).read_text('utf8')) if m[1] == '☑'}
@@ -117,10 +122,10 @@ def upgrade_lists():
 
 def prepare():
     ROOT.mkdir(exist_ok=True)
-    upgrade_lists()
     missing = [path for path in (BASE / 'examples').iterdir()
                if path.suffix in ('.json', '.md') and not (ROOT / path.name).exists()]
     if not missing:
+        upgrade_lists()
         return
     done = {m[3] for stem in MODULES.values() if (ROOT / (stem + '.md')).exists()
             for m in ROW.finditer((ROOT / (stem + '.md')).read_text('utf8')) if m[1] == '☑'}
@@ -132,6 +137,8 @@ def prepare():
             target.write_text(text, encoding='utf8')
         else:
             shutil.copyfile(path, target)
+    # Read completed links before removing rows that moved to the new list.
+    upgrade_lists()
 
 
 def navigation(rows):
