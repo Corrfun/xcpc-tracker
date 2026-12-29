@@ -4,6 +4,7 @@ import os
 import json
 import random
 import shutil
+import hashlib
 import re
 import tempfile
 def enable_dpi():
@@ -41,10 +42,12 @@ def load(folder=ROOT):
     result = []
     for name, stem in MODULES.items():
         text = (folder/(stem+'.md')).read_bytes().decode('utf8')
-        section = ''
+        chapter = section = ''
         for line in text.splitlines():
             if line.startswith('## '):
-                section = line[3:]
+                chapter = section = line[3:]
+            elif line.startswith('### '):
+                section = chapter + ' › ' + line[4:]
             m = ROW.fullmatch(line)
             if m:
                 mark,title,url,tip = m.groups()
@@ -76,8 +79,45 @@ def save(url, old, new, folder=ROOT):
         finally:
             tmp.unlink(missing_ok=True)
 
+# Upgrade an untouched previous edition while preserving checked rows.
+PREVIOUS_EDITION = {
+    "数据结构题单.md": "413644523cd3ebe9cd4501ec2fb24c77f35879c6f88a69d4371d9b5bafb0d045",
+    "字符串题单.md": "e7bf2ced31531ec6497780d8d013f4b9e667ab5ecb71b05ac4c522f800b1a3c1",
+    "数学题单.md": "5e8f5cc741d203c467825ffa6b2c46dc742a616a7d1c61fdcb9105ebf0b3ee3b",
+    "动态规划题单.md": "ad1b336930b6615bf1c1d730f68b5b2db2726911b3bfd98096f6ce2db923ed6c",
+    "图论题单.md": "ae6bb1cae59b6510475ffe95798954cf7a63b2ac15cb7a286e3a70d70b534f60",
+    "计算几何题单.md": "f2a6021c91db3c902069a8b5e2fc06115d43fc762bbcace64b318a8f76c8f84e",
+    "博弈论题单.md": "171056a09f77d0b46a94b07f393a87ed1902f37aef2e2bfc04ced4bf78af4138",
+    "AdHoc题单.md": "944805dc9d5ccdcf58473e3085179e4ca87cc56b979e5a38b32b0993d338dd0b"
+}
+
+def upgrade_lists():
+    for filename, digest in PREVIOUS_EDITION.items():
+        path = ROOT / filename
+        if not path.is_file():
+            continue
+        original = path.read_bytes()
+        text = original.decode('utf-8-sig').replace('\r\n', '\n')
+        template = ROW.sub(lambda m: m[0].replace('☑', '☐', 1), text)
+        if hashlib.sha256(template.encode('utf8')).hexdigest() != digest:
+            continue
+        done = {m[3] for stem in MODULES.values() if (ROOT / (stem + '.md')).exists()
+                for m in ROW.finditer((ROOT / (stem + '.md')).read_text('utf8')) if m[1] == '☑'}
+        fresh = (BASE / 'examples' / filename).read_text('utf8')
+        updated = ROW.sub(lambda m: m[0].replace('☐', '☑', 1) if m[3] in done else m[0], fresh)
+        with tempfile.NamedTemporaryFile(dir=ROOT, delete=False) as f:
+            tmp = Path(f.name)
+            f.write(updated.encode('utf8'))
+        try:
+            if path.read_bytes() == original:
+                os.replace(tmp, path)
+        finally:
+            tmp.unlink(missing_ok=True)
+
+
 def prepare():
     ROOT.mkdir(exist_ok=True)
+    upgrade_lists()
     missing = [path for path in (BASE / 'examples').iterdir()
                if path.suffix in ('.json', '.md') and not (ROOT / path.name).exists()]
     if not missing:

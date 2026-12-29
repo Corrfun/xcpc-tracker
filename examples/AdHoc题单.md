@@ -1,6 +1,6 @@
 # Ad Hoc 专项题单
 
-01～04 贪心，05～06 思维，07～08 构造，09 交互，10 通信。交互与通信请按原平台协议提交，部分 QOJ 链接需进比赛后选题。双程序通信题在本地运行时还需要配套的交互器。
+01～04 贪心，05～06 思维，07～08 构造，09 交互，10 通信，11 归纳构造。交互与通信请按原平台协议提交，部分 QOJ 链接需进比赛后选题。双程序通信题在本地运行时还需要配套的交互器。
 
 ## 01 交换顺序
 
@@ -32,13 +32,23 @@
 
 ## 03 从两端确定答案
 
-先固定答案中最重要的一位，检查剩下的资源够不够补完，再决定能否贪这一位。
+### 固定边界
+
+一旦选好了两端，还能不能把中间的元素都选上？先看最坏的限制会在哪几个位置取到。
 
 | 完成 | 题目 | 主要训练点 |
 | :---: | --- | --- |
+| ☐ | [2026 ICPC 陕西邀请赛 J · Would You Make a Convex?](https://qoj.ac/contest/3766#problem-J) | 任取三根都要合法，只需检查最短两根与最长一根，排序后找最长可行段 |
 | ☐ | [CF1256C Platforms Jumping](https://codeforces.com/problemset/problem/1256/C) | 平台间最多空多少格，剩余平台总长又限制了什么 |
 | ☐ | [2026 CCPC 荆州 I · In a Single Sort](https://qoj.ac/contest/5584#problem-I) | 选 k 个位置排序最多能把几个 1 换成 0，额外名额怎么补 |
 | ☐ | [CF1530E Minimax](https://codeforces.com/problemset/problem/1530/E) | 先检查是否有只出现一次的字符，再考虑怎样隔开最小字符 |
+
+### 确定搭档再缩小范围
+
+先尝试固定最难配对的元素，再检查剩下的选择能否由两端贪心确定。
+
+| 完成 | 题目 | 主要训练点 |
+| :---: | --- | --- |
 | ☐ | [CF1474C Array Destruction](https://codeforces.com/problemset/problem/1474/C) | 固定最大数的搭档后，每轮剩余最大数能和谁配对 |
 | ☐ | [CF1508A Binary Literature](https://codeforces.com/problemset/problem/1508/A) | 从三个串中挑出两个，让同一个字符充当合并时的定位点 |
 | ☐ | [2024 ICPC 南京 K · Strips](https://qoj.ac/contest/1828#problem-K) | 黑格切段，先求最少纸条数，再从右往左修正越界位置 |
@@ -116,25 +126,43 @@
 
 ## 09 交互题
 
-写出每次回答能排除哪些候选，按最坏情况算询问次数。先把询问封装成 ask，按题面处理刷新和终止信号。
+### 二分与定位
+
+每次回答能排除哪些候选？按最坏分支算次数，比较结果有相等时别漏掉第三个分支。
 
 | 完成 | 题目 | 主要训练点 |
 | :---: | --- | --- |
 | ☐ | [ABC299D Find by Query](https://atcoder.jp/contests/abc299/tasks/abc299_d) | 最多 20 问，只维护两端字符不同，串本身不保证单调 |
 | ☐ | [ABC269E Last Rook](https://atcoder.jp/contests/abc269/tasks/abc269_e) | 最多 20 问，用矩形里的车数分别找空行和空列 |
-| ☐ | [CF1167B Lost Numbers](https://codeforces.com/problemset/problem/1167/B) | 最多 4 问，枚举排列并用已知乘积排除候选 |
-| ☐ | [ABC337E Bad Juice](https://atcoder.jp/contests/abc337/tasks/abc337_e) | 一次提交全部分组，用最少的二进制回答区分 N 个位置 |
-| ☐ | [ABC305F Dungeon Explore](https://atcoder.jp/contests/abc305/tasks/abc305_f) | 最多移动 2N 次，把回溯也计入预算，到达终点立即停止 |
-| ☐ | [CF1556D Take a Guess](https://codeforces.com/problemset/problem/1556/D) | 最多 2n 问，用 AND 与 OR 求两数和，前三个位置联立 |
 | ☐ | [CF1486C2 Guessing the Greatest (hard version)](https://codeforces.com/problemset/problem/1486/C2) | 最多 20 问，先用次大值的位置确定最大值在哪一侧 |
-| ☐ | [CF1534D Lost Tree](https://codeforces.com/problemset/problem/1534/D) | 至多 ⌈n/2⌉ 问，选奇层或偶层补齐边，记得根已经问过 |
-| ☐ | [ABC313D Odd or Even](https://atcoder.jp/contests/abc313/tasks/abc313_d) | 最多 N 问，每次恰选奇数 K 个位置，先求相对关系再定绝对值 |
 | ☐ | [CF1697D Guess The String](https://codeforces.com/problemset/problem/1697/D) | 单点最多 26 问、区间最多 6000 问，按字符最后出现位置二分 |
-| ☐ | [2026 ICPC 成都 H · Hidden Order](https://qoj.ac/contest/4607#problem-H) | 至多 2n−3 问，严格大于返回否时还可能相等，按自适应回答验算 |
-| ☐ | [ABC355E Guess the Sum](https://atcoder.jp/contests/abc355/tasks/abc355_e) | 必须达到最少询问次数，把合法区间当成前缀下标之间的边 |
+| ☐ | [CF1934C Find a Mine](https://codeforces.com/problemset/problem/1934/C) | 至多 4 问，先利用角点到地雷的曼哈顿距离，再验证候选交点 |
 | ☐ | [2024 ICPC 南京 G · Binary Tree](https://qoj.ac/contest/1828#problem-G) | 至多 ⌊log₂ n⌋ 问，比距离时要让相等分支也不超过一半 |
 | ☐ | [2024 ICPC 杭州 I · Identify Chord](https://qoj.ac/contest/1893#problem-I) | 最多 40 问，先找一段被弦缩短的路径，再定位两个端点 |
+
+### 还原隐藏信息
+
+先决定最终需要区分多少种情况。能批量询问时，让不同候选产生不同的回答序列。
+
+| 完成 | 题目 | 主要训练点 |
+| :---: | --- | --- |
+| ☐ | [CF1167B Lost Numbers](https://codeforces.com/problemset/problem/1167/B) | 最多 4 问，枚举排列并用已知乘积排除候选 |
+| ☐ | [ABC337E Bad Juice](https://atcoder.jp/contests/abc337/tasks/abc337_e) | 一次提交全部分组，用最少的二进制回答区分 N 个位置 |
+| ☐ | [CF1556D Take a Guess](https://codeforces.com/problemset/problem/1556/D) | 最多 2n 问，用 AND 与 OR 求两数和，前三个位置联立 |
+| ☐ | [ABC313D Odd or Even](https://atcoder.jp/contests/abc313/tasks/abc313_d) | 最多 N 问，每次恰选奇数 K 个位置，先求相对关系再定绝对值 |
+| ☐ | [CF1665D GCD Guess](https://codeforces.com/problemset/problem/1665/D) | 30 问，从低位向上构造两个偏移量，让 gcd 暴露下一位 |
+| ☐ | [2026 ICPC 成都 H · Hidden Order](https://qoj.ac/contest/4607#problem-H) | 至多 2n−3 问，严格大于返回否时还可能相等，按自适应回答验算 |
 | ☐ | [2025 ICPC 武汉 H · Restore the Array](https://qoj.ac/contest/2609#problem-H) | 至多 2n−2 问，把最大异或返回值还原成叶子，安排未知分支的探索顺序 |
+
+### 图上移动与询问预算
+
+区分实际走过的边和发出的询问。要求最少次数时，尝试把每次提问当作一条可用边。
+
+| 完成 | 题目 | 主要训练点 |
+| :---: | --- | --- |
+| ☐ | [ABC305F Dungeon Explore](https://atcoder.jp/contests/abc305/tasks/abc305_f) | 最多移动 2N 次，把回溯也计入预算，到达终点立即停止 |
+| ☐ | [CF1534D Lost Tree](https://codeforces.com/problemset/problem/1534/D) | 至多 ⌈n/2⌉ 问，选奇层或偶层补齐边，记得根已经问过 |
+| ☐ | [ABC355E Guess the Sum](https://atcoder.jp/contests/abc355/tasks/abc355_e) | 必须达到最少询问次数，把合法区间当成前缀下标之间的边 |
 | ☐ | [2024 ICPC 沈阳 G · Guess the Polygon](https://qoj.ac/contest/1865#problem-G) | 最多 n−2 问，利用相邻横坐标间截长的线性变化求面积 |
 
 ## 10 通信题
@@ -150,3 +178,15 @@
 | ☐ | [UCup 4-13 Ōokayama K · Two-Way Communication](https://qoj.ac/contest/2921#problem-K) | 两人各有一个 64 位数，合计最多发送 76 位，双方都要知道较小值 |
 | ☐ | [2025 ICPC 沈阳 C · Buggy Painting Software II](https://qoj.ac/contest/2641#problem-C) | 用每种符号各三次的 3m 长序列传一个数，接收方只见任意非平凡二划分后的结果 |
 | ☐ | [2026 ICPC 西安 K · Kikai No Tsubasa](https://qoj.ac/contest/4593#problem-K) | 已知一组合法排列，最多传 500000 位，对方只需构造任意一组合法解 |
+
+## 11 归纳构造
+
+### 先放一对再缩小规模
+
+先试着让两个位置配对。删掉它们以后，剩下的限制能否改写成同一类更小的问题？
+
+| 完成 | 题目 | 主要训练点 |
+| :---: | --- | --- |
+| ☐ | [CF1503A Balance the Bits](https://codeforces.com/problemset/problem/1503/A) | 两串相同的位置统一分配左右括号，不同的位置如何保证前缀都合法 |
+| ☐ | [2026 ICPC 西安 J · Journey](https://qoj.ac/contest/4593#problem-J) | 首字符匹配相邻或末尾，连边后把剩下的两个单次出现值合并，保持每个值出现两次 |
+| ☐ | [CF1304D Shortest and Longest LIS](https://codeforces.com/problemset/problem/1304/D) | 按连续不等号分段，固定一段极值后让剩余位置仍能用连续值域构造 |

@@ -70,6 +70,7 @@ function subset(key){
 }
 const isXCPC=r=>r.src==='本地'||r.url.includes('qoj.ac/contest/')||/ICPC|CCPC|UCup/i.test(r.title);
 const compact=matchMedia('(max-width:600px)');
+const chapterOf=s=>s.split(' › ')[0];
 function sectionName(s){
   return s.replace(/^(\d+\s*|[一二三四五六七八九十]+、)/,'')||'未分组';
 }
@@ -77,16 +78,17 @@ function sectionMenu(){
   const rows=subset(view);
   const groups=new Map();
   for(const r of rows){
-    if(!groups.has(r.section))groups.set(r.section,[]);
-    groups.get(r.section).push(r);
+    const parent=chapterOf(r.section);
+    if(!groups.has(parent))groups.set(parent,[]);
+    groups.get(parent).push(r);
   }
-  if(!groups.has(section))section=null;
+  if(section && !rows.some(r=>r.section===section || chapterOf(r.section)===section))section=null;
   let html='<div class="navhead"><button data-back>'+icon('back')+'返回上一级</button>'+
     '<div class="navtitle">'+modules[view][0]+' · 小节目录</div></div>';
   function item(key,name,items,index){
     const count=unique(items), done=count.filter(r=>r.done).length;
     const prefix=key===null?icon('all'):'<span class="num">'+String(index).padStart(2,'0')+'</span>';
-    return '<button data-section="'+esc(key??'')+'" class="chapter '+(key===section?'active':'')+'">'+
+    return '<button data-section="'+esc(key??'')+'" class="chapter '+(key===section || (blind && section && key===chapterOf(section))?'active':'')+'">'+
       prefix+'<span>'+esc(name)+'</span><small>'+done+'/'+count.length+'</small></button>';
   }
   html+=item(null,'全部小节',rows);
@@ -94,6 +96,23 @@ function sectionMenu(){
   for(const [key,items] of groups){
     i++;
     html+=item(key,blind?'小节 '+i:sectionName(key),items,i);
+    if(!blind && section && chapterOf(section)===key){
+      const topics=new Map();
+      for(const row of items){
+        if(row.section===key)continue;
+        if(!topics.has(row.section))topics.set(row.section,[]);
+        topics.get(row.section).push(row);
+      }
+      if(topics.size>1){
+        html+='<div class="subtopics">';
+        for(const [sub,part] of topics){
+          const tasks=unique(part);
+          html+='<button class="subtopic '+(section===sub?'active':'')+'" data-section="'+esc(sub)+'">'+
+            '<span>'+esc(sub.slice(key.length+3))+'</span><small>'+tasks.filter(r=>r.done).length+'/'+tasks.length+'</small></button>';
+        }
+        html+='</div>';
+      }
+    }
   }
   return html;
 }
@@ -121,7 +140,7 @@ function matches(){
   const terms=$('q').value.trim().toLowerCase().split(/\s+/);
   const src=$('source').value, lv=$('level').value;
   const base=subset(view).filter(r=>{
-    if(section!==null && r.section!==section)return false;
+    if(section!==null && r.section!==section && chapterOf(r.section)!==section)return false;
     if(src==='XCPC' ? !isXCPC(r) : src!=='全部来源' && r.src!==src)return false;
     if(lv.startsWith('LG')){
       if(r.rating?.[0]!=='LG'||Number(lv.slice(2))!==r.rating[1])return false;
@@ -163,12 +182,12 @@ function render(top=false){
     const indices=new Map();
     for(const r of data){
       if(!indices.has(r.mod))indices.set(r.mod,new Set());
-      indices.get(r.mod).add(r.section);
+      indices.get(r.mod).add(chapterOf(r.section));
     }
     for(const [key,group] of groups){
       const {mod,section}=group[0], folded=folds.has(key);
       const title=sectionName(section);
-      const number=String([...indices.get(mod)].indexOf(section)+1).padStart(2,'0');
+      const number=String([...indices.get(mod)].indexOf(chapterOf(section))+1).padStart(2,'0');
       html+='<button class="group" data-fold="'+esc(key)+'" aria-expanded="'+!folded+'">'+icon(folded?'right':'down')+'<span class="seq">'+number+'</span>'+
         esc((view===mod?'':modules[mod][0]+' · ')+(title||'未分组'))+'<small>'+group.filter(r=>r.done).length+' / '+group.length+'</small></button>';
       if(!folded)html+=group.map(row).join('');
@@ -263,6 +282,13 @@ $('nav').onclick=e=>{
   if(b.hasAttribute('data-section')){
     section=b.dataset.section||null;
     current=null;folds.clear();render(true);
+    const active=$('nav').querySelector('.active');
+    if(active){
+      const panel=$('nav'), head=panel.querySelector('.navhead');
+      const y=active.getBoundingClientRect().top-panel.getBoundingClientRect().top;
+      if(y<head.offsetHeight || y+active.offsetHeight>panel.clientHeight)
+        panel.scrollTop+=y-head.offsetHeight-5;
+    }
   }else{
     view=b.dataset.view;
     inTopic=view!=='all'&&view!=='stars';
