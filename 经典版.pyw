@@ -33,7 +33,8 @@ import webbrowser
 
 BASE = Path(__file__).resolve().parent
 ROOT = BASE / 'data'
-MODULES = {'数据结构':'数据结构题单', '字符串':'字符串题单', '数学':'数学题单', 'DP':'动态规划题单', '图论':'图论题单'}
+MODULES = {'数据结构':'数据结构题单', '字符串':'字符串题单', '数学':'数学题单', 'DP':'动态规划题单', '图论':'图论题单',
+           '计算几何':'计算几何题单', '博弈论':'博弈论题单', 'Ad Hoc':'AdHoc题单'}
 ROW = re.compile(r'^\| ([☐☑]) \| \[(.*?)\]\(([^)]+)\) \| (.*?) \|\r?$',re.M)
 
 def load(folder=ROOT):
@@ -77,9 +78,20 @@ def save(url, old, new, folder=ROOT):
 
 def prepare():
     ROOT.mkdir(exist_ok=True)
-    for path in (BASE / 'examples').iterdir():
-        if path.suffix in ('.json', '.md') and not (ROOT / path.name).exists():
-            shutil.copyfile(path, ROOT / path.name)
+    missing = [path for path in (BASE / 'examples').iterdir()
+               if path.suffix in ('.json', '.md') and not (ROOT / path.name).exists()]
+    if not missing:
+        return
+    done = {m[3] for stem in MODULES.values() if (ROOT / (stem + '.md')).exists()
+            for m in ROW.finditer((ROOT / (stem + '.md')).read_text('utf8')) if m[1] == '☑'}
+    for path in missing:
+        target = ROOT / path.name
+        if path.suffix == '.md' and done:
+            text = ROW.sub(lambda m: m[0].replace('☐', '☑', 1) if m[3] in done else m[0],
+                           path.read_text('utf8'))
+            target.write_text(text, encoding='utf8')
+        else:
+            shutil.copyfile(path, target)
 
 
 def navigation(rows):
@@ -156,7 +168,7 @@ def difficulty(folder=ROOT):
         # 使用新版随包洛谷评级，兼容旧版 data 中的估档。
         bundled = json.loads((BASE/'examples/难度.json').read_text('utf8'))
         for url, value in bundled.items():
-            if value[0] == 'LG' and (url not in raw or raw[url][:1] == ['估']):
+            if url not in raw or (value[0] == 'LG' and raw[url][:1] == ['估']):
                 raw[url] = value
         return {url:tuple(v) for url,v in raw.items()
                 if isinstance(v,list) and len(v)>=3 and v[0] in ('CF','AT','估','LG')
@@ -166,7 +178,8 @@ def difficulty(folder=ROOT):
 
 def editorials(folder=ROOT):
     try:
-        raw=json.loads((folder/'外站题解.json').read_text('utf8'))
+        raw=json.loads((BASE/'examples/外站题解.json').read_text('utf8'))
+        raw.update(json.loads((folder/'外站题解.json').read_text('utf8')))
         return {k:v for k,v in raw.items() if isinstance(v,str) and
                 re.fullmatch(r'https://(?:atcoder\.jp/contests/[a-z0-9_]+/editorial/\d+|codeforces\.com/blog/entry/\d+)',v)}
     except (OSError,ValueError,AttributeError):

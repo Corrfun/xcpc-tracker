@@ -13,6 +13,9 @@ const paths = {
   ds:'m2 7 10-5 10 5-10 5Zm0 5 10 5 10-5M2 17l10 5 10-5',
   str:'M5 4h14M12 4v16M8 20h8M5 4v3m14-3v3',
   math:'M19 6V4H5l7 8-7 8h14v-2',dp:'M3 4h6v5H3ZM15 15h6v5h-6ZM6 9v8h9M9 6h9v9',
+  geo:'M3 20 11 3l10 17H3Zm8-17v17m0-4h4v4',
+  game:'M8 7H6q-2 0-3 5L2 17q0 4 3 2l4-4h6l4 4q3 2 3-2l-1-5q-1-5-3-5H8ZM6 11h4M8 9v4m7-2h.1m2.9-2h.1',
+  idea:'M9 18h6m-5 3h4M9 15c0-3-4-3-4-7a7 7 0 0 1 14 0c0 4-4 4-4 7H9Z',
   graph:'M14.5 5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0ZM7 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Zm15 0a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0ZM11 7l-6 9m8-9 6 9M7 18h10',
   blind:'M2 3l20 18M4 7q-2 2-3 5 6 10 16 6M8 5q9-3 15 7l-3 4M9 10a3 3 0 0 0 5 5',
   shuffle:'M3 6h3c5 0 7 12 12 12h3m-3-3 3 3-3 3M3 18h3q2 0 4-3M14 9q2-3 4-3h3m-3-3 3 3-3 3',
@@ -24,7 +27,9 @@ document.querySelectorAll('[data-icon]').forEach(b=>b.insertAdjacentHTML('afterb
 const modules = {
   all:['全部题目','all','All problems'], stars:['星标复做','star','Review'], contest:['赛场真题','cup','Contests'],
   数据结构:['数据结构','ds','Data Structures'], 字符串:['字符串','str','Strings'], 数学:['数学','math','Mathematics'],
-  DP:['动态规划','dp','Dynamic Programming'], 图论:['图论','graph','Graph Theory']
+  DP:['动态规划','dp','Dynamic Programming'], 图论:['图论','graph','Graph Theory'],
+  计算几何:['计算几何','geo','Geometry'], 博弈论:['博弈论','game','Game Theory'],
+  'Ad Hoc':['Ad Hoc','idea','Greedy · Construction · Interaction']
 };
 const luogu=['暂无评定','入门','普及-','普及','普及+/提高-','提高','提高+/省选-','省选/NOI-','NOI/NOI+/CTS'];
 const levels=['','巩固','主练','进阶','挑战','未分级'];

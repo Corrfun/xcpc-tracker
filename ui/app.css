@@ -22,7 +22,13 @@ nav button svg{color:var(--muted)}
 nav button small{margin-left:auto;font:13px 'Segoe UI',sans-serif;color:var(--muted);font-variant-numeric:tabular-nums}
 nav button.active,nav button.active:hover{background:var(--pale);color:var(--accent);font-weight:650}
 nav button.active>*{color:inherit}
-.foot{margin-top:auto;padding-top:30px}
+.foot{margin-top:auto;padding-top:16px}
+@media(max-height:900px){
+  .brand{padding-block:16px 7px}
+  .navtitle{margin-block:14px 6px}
+  nav button,#help{height:clamp(32px,4.5vh,40px);margin:1px 0}
+  .foot{padding-top:8px}
+}
 #total{display:flex;gap:12px;align-items:center;padding:15px 12px;background:var(--soft);border:1px solid var(--line);border-radius:13px;margin-bottom:10px}
 #total small{color:var(--muted);display:block;margin-bottom:3px}
 .ring{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--accent) var(--pct),var(--line) 0)}
