@@ -5931,5 +5931,348 @@
     1811,
     4,
     "新增"
+  ],
+  "https://atcoder.jp/contests/abc286/tasks/abc286_e": [
+    "AT",
+    1128,
+    2,
+    "新增"
+  ],
+  "https://atcoder.jp/contests/abc243/tasks/abc243_e": [
+    "AT",
+    1637,
+    3,
+    "新增"
+  ],
+  "https://atcoder.jp/contests/abc237/tasks/abc237_e": [
+    "AT",
+    1208,
+    2,
+    "新增"
+  ],
+  "https://qoj.ac/contest/1516#problem-G": [
+    "估",
+    null,
+    2
+  ],
+  "https://atcoder.jp/contests/abc342/tasks/abc342_e": [
+    "AT",
+    1476,
+    3,
+    "新增"
+  ],
+  "https://atcoder.jp/contests/abc204/tasks/abc204_e": [
+    "AT",
+    1710,
+    3,
+    "新增"
+  ],
+  "https://qoj.ac/contest/1828#problem-F": [
+    "估",
+    null,
+    4
+  ],
+  "https://atcoder.jp/contests/abc210/tasks/abc210_e": [
+    "AT",
+    1618,
+    3,
+    "新增"
+  ],
+  "https://atcoder.jp/contests/abc350/tasks/abc350_d": [
+    "AT",
+    773,
+    1,
+    "新增"
+  ],
+  "https://qoj.ac/contest/1893#problem-A": [
+    "估",
+    null,
+    1
+  ],
+  "https://atcoder.jp/contests/abc334/tasks/abc334_e": [
+    "AT",
+    1195,
+    2,
+    "新增"
+  ],
+  "https://atcoder.jp/contests/abc280/tasks/abc280_f": [
+    "AT",
+    1819,
+    4,
+    "新增"
+  ],
+  "https://qoj.ac/contest/1472#problem-G": [
+    "估",
+    null,
+    2
+  ],
+  "https://qoj.ac/contest/3588#problem-B": [
+    "估",
+    null,
+    4
+  ],
+  "https://qoj.ac/contest/1472#problem-E": [
+    "估",
+    null,
+    3
+  ],
+  "https://qoj.ac/contest/1821#problem-K": [
+    "估",
+    null,
+    3
+  ],
+  "https://qoj.ac/contest/1435#problem-E": [
+    "估",
+    null,
+    4
+  ],
+  "https://cses.fi/problemset/task/1691/": [
+    "估",
+    null,
+    1
+  ],
+  "https://cses.fi/problemset/task/1693/": [
+    "估",
+    null,
+    2
+  ],
+  "https://atcoder.jp/contests/abc286/tasks/abc286_g": [
+    "AT",
+    2135,
+    4,
+    "新增"
+  ],
+  "https://cses.fi/problemset/task/1692/": [
+    "估",
+    null,
+    2
+  ],
+  "https://qoj.ac/contest/1404#problem-J": [
+    "估",
+    null,
+    3
+  ],
+  "https://qoj.ac/contest/1096#problem-B": [
+    "估",
+    null,
+    4
+  ],
+  "https://atcoder.jp/contests/abc231/tasks/abc231_d": [
+    "AT",
+    726,
+    1,
+    "新增"
+  ],
+  "https://qoj.ac/contest/1817#problem-G": [
+    "估",
+    null,
+    2
+  ],
+  "https://atcoder.jp/contests/abc239/tasks/abc239_f": [
+    "AT",
+    1959,
+    4,
+    "新增"
+  ],
+  "https://atcoder.jp/contests/abc359/tasks/abc359_f": [
+    "AT",
+    1792,
+    3,
+    "新增"
+  ],
+  "https://atcoder.jp/contests/abc233/tasks/abc233_f": [
+    "AT",
+    2038,
+    4,
+    "新增"
+  ],
+  "https://qoj.ac/contest/1093#problem-J": [
+    "估",
+    null,
+    3
+  ],
+  "https://qoj.ac/contest/2908#problem-B": [
+    "估",
+    null,
+    3
+  ],
+  "https://qoj.ac/contest/1893#problem-M": [
+    "估",
+    null,
+    4
+  ],
+  "https://atcoder.jp/contests/abc284/tasks/abc284_d": [
+    "AT",
+    658,
+    1,
+    "新增"
+  ],
+  "https://atcoder.jp/contests/abc250/tasks/abc250_d": [
+    "AT",
+    797,
+    1,
+    "新增"
+  ],
+  "https://atcoder.jp/contests/abc276/tasks/abc276_d": [
+    "AT",
+    645,
+    1,
+    "新增"
+  ],
+  "https://atcoder.jp/contests/abc152/tasks/abc152_e": [
+    "AT",
+    1348,
+    2,
+    "新增"
+  ],
+  "https://cses.fi/problemset/task/2182/": [
+    "估",
+    null,
+    3
+  ],
+  "https://atcoder.jp/contests/abc349/tasks/abc349_f": [
+    "AT",
+    2169,
+    4,
+    "新增"
+  ],
+  "https://qoj.ac/contest/1817#problem-M": [
+    "估",
+    null,
+    2
+  ],
+  "https://cses.fi/problemset/task/2417/": [
+    "估",
+    null,
+    2
+  ],
+  "https://atcoder.jp/contests/abc304/tasks/abc304_f": [
+    "AT",
+    1619,
+    3,
+    "新增"
+  ],
+  "https://qoj.ac/contest/5584#problem-D": [
+    "估",
+    null,
+    3
+  ],
+  "https://qoj.ac/contest/1865#problem-B": [
+    "估",
+    null,
+    3
+  ],
+  "https://atcoder.jp/contests/abc234/tasks/abc234_f": [
+    "AT",
+    1596,
+    3,
+    "新增"
+  ],
+  "https://atcoder.jp/contests/abc347/tasks/abc347_e": [
+    "AT",
+    1166,
+    2,
+    "新增"
+  ],
+  "https://atcoder.jp/contests/abc318/tasks/abc318_e": [
+    "AT",
+    1004,
+    2,
+    "新增"
+  ],
+  "https://atcoder.jp/contests/abc221/tasks/abc221_e": [
+    "AT",
+    1515,
+    3,
+    "新增"
+  ],
+  "https://atcoder.jp/contests/abc205/tasks/abc205_e": [
+    "AT",
+    2025,
+    4,
+    "新增"
+  ],
+  "https://cses.fi/problemset/task/2185/": [
+    "估",
+    null,
+    1
+  ],
+  "https://qoj.ac/contest/1828#problem-I": [
+    "估",
+    null,
+    4
+  ],
+  "https://qoj.ac/contest/1516#problem-H": [
+    "估",
+    null,
+    3
+  ],
+  "https://qoj.ac/contest/1817#problem-L": [
+    "估",
+    null,
+    4
+  ],
+  "https://qoj.ac/contest/1540#problem-L": [
+    "估",
+    null,
+    3
+  ],
+  "https://atcoder.jp/contests/abc295/tasks/abc295_d": [
+    "AT",
+    939,
+    1,
+    "新增"
+  ],
+  "https://atcoder.jp/contests/abc363/tasks/abc363_d": [
+    "AT",
+    975,
+    1,
+    "新增"
+  ],
+  "https://atcoder.jp/contests/abc202/tasks/abc202_d": [
+    "AT",
+    966,
+    1,
+    "新增"
+  ],
+  "https://atcoder.jp/contests/abc366/tasks/abc366_e": [
+    "AT",
+    1515,
+    3,
+    "新增"
+  ],
+  "https://atcoder.jp/contests/abc233/tasks/abc233_e": [
+    "AT",
+    969,
+    1,
+    "新增"
+  ],
+  "https://cses.fi/problemset/task/1724/": [
+    "估",
+    null,
+    3
+  ],
+  "https://atcoder.jp/contests/abc262/tasks/abc262_e": [
+    "AT",
+    1719,
+    3,
+    "新增"
+  ],
+  "https://atcoder.jp/contests/abc262/tasks/abc262_d": [
+    "AT",
+    1213,
+    2,
+    "新增"
+  ],
+  "https://atcoder.jp/contests/abc243/tasks/abc243_f": [
+    "AT",
+    2125,
+    4,
+    "新增"
+  ],
+  "https://qoj.ac/contest/4926#problem-E": [
+    "估",
+    null,
+    4
   ]
 }

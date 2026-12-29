@@ -104,15 +104,21 @@ TOPIC_EDITION = {
     "AdHoc题单.md": "5689979415595e05ba7e7a03f93d9b7d432a267fe4cb8b036b56f8d011da98aa"
 }
 
+GRAPH_MATH_EDITION = {
+    "图论题单.md": "95bf0f0f3c76adfd8baa5a477b4e7921314cf89f443aee4b40b81b3132f202d7",
+    "数学题单.md": "4adbabacf57452baa10763ace6b33e0690eb8f8f07a3aa3fdfedbfb459891654",
+    "动态规划题单.md": "d79691cd16f73580fdc6d0d2f96efe5b861498c26c4eb9942554f4fc66e1b61c"
+}
+
 def upgrade_lists():
-    for filename in PREVIOUS_EDITION.keys() | TOPIC_EDITION.keys():
+    for filename in PREVIOUS_EDITION.keys() | TOPIC_EDITION.keys() | GRAPH_MATH_EDITION.keys():
         path = ROOT / filename
         if not path.is_file():
             continue
         original = path.read_bytes()
         text = original.decode('utf-8-sig').replace('\r\n', '\n')
         template = ROW.sub(lambda m: m[0].replace('☑', '☐', 1), text)
-        if hashlib.sha256(template.encode('utf8')).hexdigest() not in (PREVIOUS_EDITION.get(filename), SPLIT_EDITION.get(filename), TOPIC_EDITION.get(filename)):
+        if hashlib.sha256(template.encode('utf8')).hexdigest() not in (PREVIOUS_EDITION.get(filename), SPLIT_EDITION.get(filename), TOPIC_EDITION.get(filename), GRAPH_MATH_EDITION.get(filename)):
             continue
         done = {m[3] for stem in MODULES.values() if (ROOT / (stem + '.md')).exists()
                 for m in ROW.finditer((ROOT / (stem + '.md')).read_text('utf8')) if m[1] == '☑'}
