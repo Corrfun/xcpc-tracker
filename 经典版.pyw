@@ -38,7 +38,7 @@ MODULES = {'数据结构':'数据结构题单', '字符串':'字符串题单', '
            '计算几何':'计算几何题单', '博弈论':'博弈论题单', '贪心':'贪心题单', '枚举优化':'枚举优化题单', 'Ad Hoc':'AdHoc题单'}
 ROW = re.compile(r'^\| ([☐☑]) \| \[(.*?)\]\(([^)]+)\) \| (.*?) \|\r?$',re.M)
 
-def load(folder=ROOT, notes=None):
+def load(folder=ROOT):
     result = []
     for name, stem in MODULES.items():
         text = (folder/(stem+'.md')).read_bytes().decode('utf8')
@@ -49,8 +49,6 @@ def load(folder=ROOT, notes=None):
             if h:
                 path = path[:len(h[1])-2] + [h[2]]
                 section = ' › '.join(path)
-            elif notes is not None and section and line.strip() and not line.startswith(('|', '#')):
-                notes.setdefault((name, section), line.strip())
             m = ROW.fullmatch(line)
             if m:
                 mark,title,url,tip = m.groups()

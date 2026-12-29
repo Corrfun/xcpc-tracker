@@ -76,6 +76,57 @@ const chapterOf=s=>s.split(' › ')[0];
 function sectionName(s){
   return s.replace(/^(\d+\s*|[一二三四五六七八九十]+、)/,'')||'未分组';
 }
+const sep=' › ';
+function topicTree(key){
+  const node=(name,path)=>({name,path,children:new Map(),rows:[]});
+  const root=node('',null);
+  for(const row of subset(key)){
+    let n=root;
+    n.rows.push(row);
+    for(const name of row.section.split(sep).filter(Boolean)){
+      if(!n.children.has(name)){
+        n.children.set(name,node(name,n.path?n.path+sep+name:name));
+      }
+      n=n.children.get(name);
+      n.rows.push(row);
+    }
+  }
+  return root;
+}
+function trail(root,path){
+  const nodes=[root];
+  if(path)for(const part of path.split(sep)){
+    const next=nodes.at(-1).children.get(part);
+    if(!next)break;
+    nodes.push(next);
+  }
+  return nodes;
+}
+function progressOf(n){
+  const rows=unique(n.rows);
+  return [rows.filter(r=>r.done).length,rows.length];
+}
+function sectionMenu(){
+  const root=topicTree(view);
+  const open=trail(root,section);
+  section=open.at(-1).path;
+  function branch(n,depth,index){
+    const [done,total]=progressOf(n);
+    const active=n.path===section;
+    const label=!depth?'全部小节':blind?'小节 '+index:depth>1?n.name:sectionName(n.name);
+    const num=blind?index:(n.name.match(/^(\d+) /)?.[1]||n.name.match(/^(.+?)、/)?.[1]||index);
+    const prefix=!depth?icon('all'):depth===1?'<span class="num">'+esc(num)+'</span>':'';
+    let html='<button class="'+(depth<2?'chapter':'subtopic')+(active?' active':'')+'" data-section="'+esc(n.path)+'">'+
+      prefix+'<span>'+esc(label)+'</span><small>'+done+'/'+total+'</small></button>';
+    if(open.includes(n)&&n.children.size){
+      const inner=[...n.children.values()].map((c,i)=>branch(c,depth+1,i+1)).join('');
+      html+=depth?'<div class="subtopics">'+inner+'</div>':inner;
+    }
+    return html;
+  }
+  return '<div class="navhead"><button data-back>'+icon('back')+'返回上一级</button>'+
+    '<div class="navtitle">'+modules[view][0]+' · 小节目录</div></div>'+branch(root,0,0);
+}
 function summary(){
   let nav='';
   if(inTopic)nav=sectionMenu();
@@ -129,7 +180,6 @@ function render(top=false){
   summary();
   visible=matches();
   document.body.classList.toggle('blind',blind);
-  if(renderMap()){if(top)window.scrollTo(0,0);return}
   $('blind').setAttribute('aria-pressed',String(blind));
   let html='';
   if(blind)html=visible.map(row).join('');
@@ -301,13 +351,12 @@ $('up').onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
 window.onscroll=()=>$('up').classList.toggle('visible',scrollY>420);
 $('help').onclick=()=>show(icon('keys')+'快捷键'+closeBtn+[['搜索题目','Ctrl F'],['查看详情','单击题目'],['打开题面','双击题目 / Enter'],['切换完成状态','Space'],['上下选择题目','↑ ↓'],['调整列表字号','Ctrl + / −'],['关闭详情','Esc']].map(([a,b])=>'<div class="shortcut">'+a+'<kbd>'+b+'</kbd></div>').join(''));
 document.onkeydown=e=>{
-  if(e.ctrlKey&&['+','=','-'].includes(e.key)){e.preventDefault();if(mapping)return scaleMap(mapScale+(e.key==='-'?-0.1:0.1));zoom(scale+(e.key==='-'?-1:1));return}
+  if(e.ctrlKey&&['+','=','-'].includes(e.key)){e.preventDefault();zoom(scale+(e.key==='-'?-1:1));return}
   if($('modal').open){
     if(e.key===' '&&current&&!e.repeat&&$('inside').querySelector('h2')){e.preventDefault();job('done',current)}
     return;
   }
   if(e.ctrlKey&&e.key.toLowerCase()==='f'){e.preventDefault();$('q').focus();$('q').select();return}
-  if(mapping)return;
   if(e.target.matches('input,select'))return;
   if(e.key==='?')return $('help').click();
   const row=e.target.closest('[data-id]');
