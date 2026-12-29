@@ -7,6 +7,9 @@
 <title>XCPC Tracker · 题单打卡</title>
 <link rel="stylesheet" href="/app.css">
 <script src="/themes.js" defer></script>
+<link rel="stylesheet" href="/map.css">
+<script src="/routes.js" defer></script>
+<script src="/map.js" defer></script>
 <script src="/app.js" defer></script>
 </head>
 <body>
@@ -26,6 +29,19 @@
   <button class="icon" id="theme" title="切换深浅色" data-icon="moon"></button>
 </header>
 <main>
+  <div id="modes" hidden><button id="toList">题单</button><button id="toMap">思维导图</button></div>
+  <section id="mind" aria-label="解题思维导图">
+    <div id="mapTools">
+      <div id="trail"></div>
+      <button data-step="-0.1" aria-label="缩小">−</button>
+      <button id="mapReset" title="重置缩放和位置">100%</button>
+      <button data-step="0.1" aria-label="放大">＋</button>
+    </div>
+    <div id="mapBody">
+      <div id="canvas"><div id="tree"></div></div>
+      <div id="routeInfo" aria-live="polite"></div>
+    </div>
+  </section>
   <section class="hero">
     <div id="illustration" aria-hidden="true"></div>
     <div id="kicker"></div><h1 id="heading"></h1>

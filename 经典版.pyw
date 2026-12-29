@@ -38,16 +38,19 @@ MODULES = {'数据结构':'数据结构题单', '字符串':'字符串题单', '
            '计算几何':'计算几何题单', '博弈论':'博弈论题单', '贪心':'贪心题单', '枚举优化':'枚举优化题单', 'Ad Hoc':'AdHoc题单'}
 ROW = re.compile(r'^\| ([☐☑]) \| \[(.*?)\]\(([^)]+)\) \| (.*?) \|\r?$',re.M)
 
-def load(folder=ROOT):
+def load(folder=ROOT, notes=None):
     result = []
     for name, stem in MODULES.items():
         text = (folder/(stem+'.md')).read_bytes().decode('utf8')
-        chapter = section = ''
+        path = []
+        section = ''
         for line in text.splitlines():
-            if line.startswith('## '):
-                chapter = section = line[3:]
-            elif line.startswith('### '):
-                section = chapter + ' › ' + line[4:]
+            h = re.match(r'^(#{2,4}) (.+)', line)
+            if h:
+                path = path[:len(h[1])-2] + [h[2]]
+                section = ' › '.join(path)
+            elif notes is not None and section and line.strip() and not line.startswith(('|', '#')):
+                notes.setdefault((name, section), line.strip())
             m = ROW.fullmatch(line)
             if m:
                 mark,title,url,tip = m.groups()
@@ -116,7 +119,19 @@ ENUM_EDITION = {
     "数据结构题单.md": "d306cc1077e6e388b4ced34481a63c1484cf4df1f07ddd6087a7259907b8e588",
     "动态规划题单.md": "4a5a52cbdc5c84c74e7db7358b58fedff529abc6704e1b5062a37aa485429a21"
 }
-EDITIONS = (PREVIOUS_EDITION, SPLIT_EDITION, TOPIC_EDITION, GRAPH_MATH_EDITION, NUMBER_THEORY_EDITION, ENUM_EDITION)
+MAP_EDITION = {
+    "AdHoc题单.md": "02a279ae030b2e78f1b38734006ab420b069cd019b813fedfecf4a9a45a3741f",
+    "动态规划题单.md": "4bdf988a2c4394fed29cc41a21fdf0dbad4c5dfc236a75cf4bec29e9c516f860",
+    "博弈论题单.md": "aeb0aacd5d9c54cc3352bf610646669537301f49e2df4b460dd9a23752803f1f",
+    "图论题单.md": "2a6eb3a848fa1ae5c60408e3b862ebb0e3a37cf5774968ecba7f79e9bd604c08",
+    "字符串题单.md": "c00f02dfb72b46c85d39288fae8227b87dea659d9fae1a733c0600aed05ee942",
+    "数学题单.md": "b25186712c62959bc4393cba36b132a17d3bea195aeb6332b34c6c5874047edc",
+    "数据结构题单.md": "1357ef1048ea46685928df3a59467a637a178f139507509bb68d2c969bf92f28",
+    "枚举优化题单.md": "b3460d17a7b5a943f9318748c190b544c99f76fb4c691a6923025e71bfa9bf44",
+    "计算几何题单.md": "aea9d3ab36dbac40ca936f75a9ec1732c7482bda8c1a33339a5dd14d1c845ce0",
+    "贪心题单.md": "82068f97c6ba24b6b530b7e5700b054b18269184d9f5a92712323b037111bc95"
+}
+EDITIONS = (PREVIOUS_EDITION, SPLIT_EDITION, TOPIC_EDITION, GRAPH_MATH_EDITION, NUMBER_THEORY_EDITION, ENUM_EDITION, MAP_EDITION)
 
 def upgrade_lists():
     for filename in set().union(*EDITIONS):

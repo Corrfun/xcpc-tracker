@@ -76,48 +76,6 @@ const chapterOf=s=>s.split(' › ')[0];
 function sectionName(s){
   return s.replace(/^(\d+\s*|[一二三四五六七八九十]+、)/,'')||'未分组';
 }
-function sectionMenu(){
-  const rows=subset(view);
-  const groups=new Map();
-  for(const r of rows){
-    const parent=chapterOf(r.section);
-    if(!groups.has(parent))groups.set(parent,[]);
-    groups.get(parent).push(r);
-  }
-  if(section && !rows.some(r=>r.section===section || chapterOf(r.section)===section))section=null;
-  let html='<div class="navhead"><button data-back>'+icon('back')+'返回上一级</button>'+
-    '<div class="navtitle">'+modules[view][0]+' · 小节目录</div></div>';
-  function item(key,name,items,index){
-    const count=unique(items), done=count.filter(r=>r.done).length;
-    const prefix=key===null?icon('all'):'<span class="num">'+String(index).padStart(2,'0')+'</span>';
-    return '<button data-section="'+esc(key??'')+'" class="chapter '+(key===section || (blind && section && key===chapterOf(section))?'active':'')+'">'+
-      prefix+'<span>'+esc(name)+'</span><small>'+done+'/'+count.length+'</small></button>';
-  }
-  html+=item(null,'全部小节',rows);
-  let i=0;
-  for(const [key,items] of groups){
-    i++;
-    html+=item(key,blind?'小节 '+i:sectionName(key),items,i);
-    if(!blind && section && chapterOf(section)===key){
-      const topics=new Map();
-      for(const row of items){
-        if(row.section===key)continue;
-        if(!topics.has(row.section))topics.set(row.section,[]);
-        topics.get(row.section).push(row);
-      }
-      if(topics.size>1){
-        html+='<div class="subtopics">';
-        for(const [sub,part] of topics){
-          const tasks=unique(part);
-          html+='<button class="subtopic '+(section===sub?'active':'')+'" data-section="'+esc(sub)+'">'+
-            '<span>'+esc(sub.slice(key.length+3))+'</span><small>'+tasks.filter(r=>r.done).length+'/'+tasks.length+'</small></button>';
-        }
-        html+='</div>';
-      }
-    }
-  }
-  return html;
-}
 function summary(){
   let nav='';
   if(inTopic)nav=sectionMenu();
@@ -142,7 +100,7 @@ function matches(){
   const terms=$('q').value.trim().toLowerCase().split(/\s+/);
   const src=$('source').value, lv=$('level').value;
   const base=subset(view).filter(r=>{
-    if(section!==null && r.section!==section && chapterOf(r.section)!==section)return false;
+    if(section!==null && r.section!==section && !r.section.startsWith(section+sep))return false;
     if(src==='XCPC' ? !isXCPC(r) : src!=='全部来源' && r.src!==src)return false;
     if(lv.startsWith('LG')){
       if(r.rating?.[0]!=='LG'||Number(lv.slice(2))!==r.rating[1])return false;
@@ -171,6 +129,7 @@ function render(top=false){
   summary();
   visible=matches();
   document.body.classList.toggle('blind',blind);
+  if(renderMap()){if(top)window.scrollTo(0,0);return}
   $('blind').setAttribute('aria-pressed',String(blind));
   let html='';
   if(blind)html=visible.map(row).join('');
@@ -188,8 +147,10 @@ function render(top=false){
     }
     for(const [key,group] of groups){
       const {mod,section}=group[0], folded=folds.has(key);
-      const title=sectionName(section);
-      const number=String([...indices.get(mod)].indexOf(chapterOf(section))+1).padStart(2,'0');
+      const pieces=section.split(sep);
+      const start=pieces.findIndex(x=>/^\d+ /.test(x));
+      const title=pieces.slice(Math.max(0,start)).map((name,i)=>i?name:sectionName(name)).join(sep);
+      const number=pieces[start]?.match(/^\d+/)?.[0]||String([...indices.get(mod)].indexOf(chapterOf(section))+1).padStart(2,'0');
       html+='<button class="group" data-fold="'+esc(key)+'" aria-expanded="'+!folded+'">'+icon(folded?'right':'down')+'<span class="seq">'+number+'</span>'+
         esc((view===mod?'':modules[mod][0]+' · ')+(title||'未分组'))+'<small>'+group.filter(r=>r.done).length+' / '+group.length+'</small></button>';
       if(!folded)html+=group.map(row).join('');
@@ -340,12 +301,13 @@ $('up').onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
 window.onscroll=()=>$('up').classList.toggle('visible',scrollY>420);
 $('help').onclick=()=>show(icon('keys')+'快捷键'+closeBtn+[['搜索题目','Ctrl F'],['查看详情','单击题目'],['打开题面','双击题目 / Enter'],['切换完成状态','Space'],['上下选择题目','↑ ↓'],['调整列表字号','Ctrl + / −'],['关闭详情','Esc']].map(([a,b])=>'<div class="shortcut">'+a+'<kbd>'+b+'</kbd></div>').join(''));
 document.onkeydown=e=>{
-  if(e.ctrlKey&&['+','=','-'].includes(e.key)){e.preventDefault();zoom(scale+(e.key==='-'?-1:1));return}
+  if(e.ctrlKey&&['+','=','-'].includes(e.key)){e.preventDefault();if(mapping)return scaleMap(mapScale+(e.key==='-'?-0.1:0.1));zoom(scale+(e.key==='-'?-1:1));return}
   if($('modal').open){
     if(e.key===' '&&current&&!e.repeat&&$('inside').querySelector('h2')){e.preventDefault();job('done',current)}
     return;
   }
   if(e.ctrlKey&&e.key.toLowerCase()==='f'){e.preventDefault();$('q').focus();$('q').select();return}
+  if(mapping)return;
   if(e.target.matches('input,select'))return;
   if(e.key==='?')return $('help').click();
   const row=e.target.closest('[data-id]');
