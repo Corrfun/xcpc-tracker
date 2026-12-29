@@ -35,7 +35,6 @@
 #routeInfo h2{font-size:20px;line-height:1.5;margin:10px 0}
 #routeInfo p{font-size:var(--size);line-height:1.9;margin:0 0 19px}
 #routeInfo .mapHint{color:var(--muted);font-size:13px;margin:20px 0}
-#practice{background:var(--toneMain);border:0}
 #routeInfo button{width:100%}
 #routeInfo :is(.related,.sample){height:auto;font-size:13px;padding:12px;white-space:normal;text-align:left;margin-top:13px}
 .related{justify-content:space-between;background:var(--pale);color:var(--accent)}

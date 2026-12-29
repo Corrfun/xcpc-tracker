@@ -75,7 +75,7 @@ function routeInfo(n){
   const [q,tip,...links]=guide(n);
   const [done,total]=progressOf(n);
   let html='<small>'+esc(n.name||modules[view][0])+' · '+done+' / '+total+'</small><h2>'+esc(q)+'</h2>'+
-    '<p>'+esc(plainNote(tip))+'</p><button class="primary" id="practice">进入练习 '+icon('right')+'</button>';
+    '<p>'+esc(plainNote(tip))+'</p>';
   for(const [key,title] of links){
     const row=subset(key).find(r=>r.section.split(sep).includes(title));
     if(!row)continue;
@@ -106,7 +106,6 @@ function renderMap(){
   byId('tree').innerHTML=mapNode(center,true,active)+'<div class="fork">'+[...center.children.values()].map(n=>
     '<div>'+mapNode(n,false,active)+'</div>').join('')+'</div>';
   byId('routeInfo').innerHTML=routeInfo(active);
-  byId('practice').disabled=!active.rows.length;
   scaleMap(mapScale,true);
   return true;
 }
@@ -133,7 +132,6 @@ byId('q').onfocus=()=>{if(mapping)switchMode(false)};
 byId('mind').onclick=e=>{
   const b=e.target.closest('button');
   if(!b)return;
-  if(b.id==='practice'){mapping=false;reset();return}
   if(b.id==='mapReset')return scaleMap(1,true);
   if(b.dataset.step)return scaleMap(mapScale+Number(b.dataset.step));
   if(b.dataset.example!==undefined){
