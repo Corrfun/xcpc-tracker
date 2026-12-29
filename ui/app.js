@@ -1,0 +1,281 @@
+'use strict';
+const $ = id => document.getElementById(id);
+const paths = {
+  menu:'M3 5h18M3 12h18M3 19h18',right:'m9 5 7 7-7 7',down:'m5 9 7 7 7-7',up:'m5 15 7-7 7 7',
+  search:'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Zm-2 5 6 6',
+  refresh:'M20 11a8 8 0 1 0-2 7M20 4v7h-7',moon:'M20 15A9 9 0 0 1 9 3a9 9 0 1 0 11 12Z',
+  sun:'M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0ZM12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1',
+  type:'M2 19 8 4l6 15M4 14h8m5 0c0-4 5-4 5 0v5m0-5c-8-1-6 8 0 4',
+  keys:'M3 5h18v14H3ZM6 9h.1M10 9h.1M14 9h.1M18 9h.1M6 12h.1M10 12h.1M14 12h.1M18 12h.1M9 15h6',
+  all:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+  star:'m12 2 3 6.4 7 1-5 5 .98 7L12 18l-6 3.4 1-7-5-5 7-1Z',
+  cup:'M6 3h12v5a6 6 0 0 1-12 0ZM6 5H2q0 7 6 7m10-7h4q0 7-6 7m-4 2v6m-5 1h10',
+  ds:'m2 7 10-5 10 5-10 5Zm0 5 10 5 10-5M2 17l10 5 10-5',
+  str:'M5 4h14M12 4v16M8 20h8M5 4v3m14-3v3',
+  math:'M19 6V4H5l7 8-7 8h14v-2',dp:'M3 4h6v5H3ZM15 15h6v5h-6ZM6 9v8h9M9 6h9v9',
+  graph:'M14.5 5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0ZM7 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Zm15 0a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0ZM11 7l-6 9m8-9 6 9M7 18h10',
+  blind:'M2 3l20 18M4 7q-2 2-3 5 6 10 16 6M8 5q9-3 15 7l-3 4M9 10a3 3 0 0 0 5 5',
+  shuffle:'M3 6h3c5 0 7 12 12 12h3m-3-3 3 3-3 3M3 18h3q2 0 4-3M14 9q2-3 4-3h3m-3-3 3 3-3 3',
+  check:'m4 12 5 5L20 6',close:'M5 5l14 14M5 19 19 5',open:'M14 3h7v7m0-7L10 14M10 5H4v15h15v-6'
+};
+const icon = key => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+paths[key]+'"/></svg>';
+const esc = v => String(v ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+document.querySelectorAll('[data-icon]').forEach(b=>b.insertAdjacentHTML('afterbegin',icon(b.dataset.icon)));
+const modules = {
+  all:['全部题目','all','All problems'], stars:['星标复做','star','Review'], contest:['赛场真题','cup','Contests'],
+  数据结构:['数据结构','ds','Data Structures'], 字符串:['字符串','str','Strings'], 数学:['数学','math','Mathematics'],
+  DP:['动态规划','dp','Dynamic Programming'], 图论:['图论','graph','Graph Theory']
+};
+const luogu=['暂无评定','入门','普及-','普及','普及+/提高-','提高','提高+/省选-','省选/NOI-','NOI/NOI+/CTS'];
+const levels=['','巩固','主练','进阶','挑战','未分级'];
+let data=[], view='数据结构', tab=0, blind=false, current=null, visible=[], order=[], locked=false, scale=15;
+const historySet=new Set(), folds=new Set();
+let toastTimer, drawMode=false, revealed=false;
+function notify(msg){
+  clearTimeout(toastTimer);
+  $('toast').textContent=msg;
+  toastTimer=setTimeout(()=>$('toast').textContent='',2700);
+}
+async function api(op, args={}){
+  const res=await fetch('/api',{method:'POST',headers:{'X-Session':location.hash.slice(1),'Content-Type':'application/json'},body:JSON.stringify({op,...args})});
+  const obj=await res.json();
+  if(!res.ok)throw Error(obj.error||'会话已结束，请重新打开程序。');
+  return obj;
+}
+const unique=rows=>[...new Map(rows.map(r=>[r.url,r])).values()];
+function source(url){
+  if(url.startsWith('../Contest/'))return '本地';
+  try{return ({'codeforces.com':'Codeforces','atcoder.jp':'AtCoder','www.luogu.com.cn':'洛谷','qoj.ac':'QOJ','cses.fi':'CSES'})[new URL(url).hostname]||'其他'}catch{return '其他'}
+}
+function badge(r){
+  const [src,score,lv]=r.rating||['',null,5];
+  if(src==='LG' && luogu[score])return '<span class="badge lg'+Number(score)+'" title="洛谷难度">'+luogu[score]+'</span>';
+  if(r.src==='洛谷')return '<span class="badge lv5">未获取</span>';
+  const label=src==='估'?'估':score??'';
+  return '<span class="badge lv'+lv+'" title="'+esc(src==='AT'?'AtCoder Problems 估值':src==='估'?'人工估档':src)+'">'+esc(label)+(label!==''?' · ':'')+levels[lv]+'</span>';
+}
+function logo(r){
+  const [key,abbr]=({Codeforces:['cf','<i></i><i></i><i></i>'],AtCoder:['at','At'],洛谷:['lg','洛'],QOJ:['oj','Q'],本地:['oj','XC'],CSES:['cs','CS']})[r.src]||['','OJ'];
+  return '<span class="logo '+key+'" title="'+r.src+'">'+abbr+'</span>';
+}
+function subset(key){
+  if(key==='all')return data;
+  if(key==='stars')return data.filter(r=>r.star);
+  if(key==='contest')return data.filter(r=>r.src==='本地'||r.url.includes('qoj.ac/contest/')||/ICPC|CCPC|UCup/i.test(r.title));
+  return data.filter(r=>r.mod===key);
+}
+function summary(){
+  let nav='<div class="navtitle">训练</div>';
+  for(const [key,[label,symbol]] of Object.entries(modules)){
+    if(key==='数据结构')nav+='<div class="navtitle">专项题单</div>';
+    nav+='<button data-view="'+key+'" class="'+(view===key?'active':'')+'">'+icon(symbol)+label+'<small>'+unique(subset(key)).length+'</small></button>';
+  }
+  $('nav').innerHTML=nav;
+  const all=unique(data), done=all.filter(r=>r.done).length, ratio=Math.round(100*done/(all.length||1));
+  $('total').innerHTML='<div class="ring" style="--pct:'+ratio+'%"><b>'+ratio+'%</b></div><div><small>总训练进度</small><b>'+done+' / '+all.length+'</b> 题</div>';
+  const [label,symbol,en]=modules[view];
+  $('current').textContent=$('heading').textContent=label;
+  $('kicker').innerHTML=icon(symbol)+en;
+}
+function matches(){
+  const terms=$('q').value.trim().toLowerCase().split(/\s+/);
+  const src=$('source').value, lv=$('level').value;
+  const base=subset(view).filter(r=>{
+    if(src!=='全部来源' && r.src!==src && !(src==='其他'&&r.src==='本地'))return false;
+    if(lv.startsWith('LG')){
+      if(r.rating?.[0]!=='LG'||Number(lv.slice(2))!==r.rating[1])return false;
+    }else if(lv!=='全部难度' && levels[r.rating?.[2]||5]!==lv)return false;
+    const text=[r.title,r.full,r.url,...(blind?[]:[r.mod,r.section,r.tip])].join(' ').toLowerCase();
+    return terms.every(q=>q==='新增'?r.rating?.includes('新增'):text.includes(q));
+  });
+  const rows=unique(base), count=rows.filter(r=>r.done).length;
+  const pct=+(100*count/(rows.length||1)).toFixed(1);
+  $('summary').innerHTML='已完成 <b>'+count+' / '+rows.length+'</b> 题 <span class="pct"> ·　'+pct+'%</span>';
+  $('bar').style.width=pct+'%';
+  $('tabs').innerHTML=['全部','未完成','已完成'].map((name,i)=>'<button data-tab="'+i+'" class="'+(tab===i?'active':'')+'">'+name+' <small>'+[rows.length,rows.length-count,count][i]+'</small></button>').join('');
+  const filtered=base.filter(r=>!tab||r.done===(tab===2));
+  if(!blind)return filtered;
+  const ids=new Map(order.map((x,i)=>[x,i]));
+  return unique(filtered).sort((a,b)=>ids.get(a.id)-ids.get(b.id));
+}
+function row(r){
+  return '<div class="grid row '+(r.done?'done ':'')+(current===r?'chosen':'')+'" data-id="'+r.id+'" tabindex="0">'+
+    '<button class="icon" data-job="done" title="'+(r.done?'取消完成':'标记完成')+'"><span class="tick">'+(r.done?icon('check'):'')+'</span></button>'+
+    '<div class="title">'+logo(r)+'<span>'+esc(blind?r.full:r.title)+'</span></div>'+
+    (blind?'<div></div><div></div>':'<div>'+badge(r)+'</div><div class="tip">'+esc(r.tip)+'</div>')+
+    '<button class="icon star '+(r.star?'on':'')+'" data-job="star" title="'+(r.star?'取消复做':'加入复做')+'">'+icon('star')+'</button></div>';
+}
+function render(top=false){
+  summary();
+  visible=matches();
+  document.body.classList.toggle('blind',blind);
+  $('blind').setAttribute('aria-pressed',String(blind));
+  let html='';
+  if(blind)html=visible.map(row).join('');
+  else{
+    const groups=new Map();
+    for(const r of visible){
+      const k=r.mod+'|'+r.section;
+      if(!groups.has(k))groups.set(k,[]);
+      groups.get(k).push(r);
+    }
+    let i=0;
+    for(const [key,group] of groups){
+      const {mod,section}=group[0], folded=folds.has(key);
+      const title=section.replace(/^(\d+\s*|[一二三四五六七八九十]+、)/,'');
+      i++;
+      const number=section.match(/^\d+/)?.[0]||String(i).padStart(2,'0');
+      html+='<button class="group" data-fold="'+esc(key)+'" aria-expanded="'+!folded+'">'+icon(folded?'right':'down')+'<span class="seq">'+number+'</span>'+
+        esc((view===mod?'':modules[mod][0]+' · ')+(title||'未分组'))+'<small>'+group.filter(r=>r.done).length+' / '+group.length+'</small></button>';
+      if(!folded)html+=group.map(row).join('');
+    }
+  }
+  $('rows').innerHTML=html||'<div class="empty">'+(view==='stars'&&!data.some(r=>r.star)?'点击题目右侧的星标，把它加入复做列表。':'没有匹配的题目')+'<br><br><button class="outline" id="reset">重置筛选</button></div>';
+  if(top)window.scrollTo(0,0);
+}
+function reset(){
+  $('q').value='';$('source').selectedIndex=$('level').selectedIndex=tab=0;
+  folds.clear();current=null;render(true);
+}
+function show(html){
+  $('inside').innerHTML='<div class="top">'+html;
+  if(!$('modal').open)$('modal').showModal();
+  $('inside').querySelector('[data-job="url"]')?.focus({preventScroll:true});
+}
+const closeBtn='<button class="icon" data-job="close" title="关闭">'+icon('close')+'</button></div>';
+function detail(r,random=false,keep=false){
+  if(!keep)revealed=false;
+  current=r;drawMode=random;
+  const hide=blind&&!revealed;
+  show(logo(r)+esc(r.src)+(random?' · 随机抽题':'')+closeBtn+
+    '<h2>'+esc(r.full||r.title)+'</h2>'+
+    (hide?'<button class="outline" data-job="reveal">查看训练点</button>':badge(r)+'<p>'+esc(modules[r.mod][0]+' · '+r.section)+'</p><div class="hint">'+esc(r.tip)+'</div>')+
+    (r.url.includes('#problem-')?'<p>在 QOJ 比赛页选择 '+esc(r.url.split('#problem-')[1])+' 题。</p>':'')+
+    '<div class="actions"><button class="primary" data-job="url">'+icon('open')+'打开题面</button>'+
+    (r.contest&&r.url.split('#')[0]!==r.contest?'<button class="outline" data-job="contest">比赛入口</button>':'')+
+    (r.solution?'<button class="outline" data-job="solution">查看题解</button>':'')+'</div>'+
+    '<div class="actions"><button class="outline" data-job="done">'+icon('check')+(r.done?'取消完成':'标记完成')+'</button>'+
+    '<button class="outline star '+(r.star?'on':'')+'" data-job="star">'+icon('star')+(r.star?'取消复做':'加入复做')+'</button>'+
+    (random?'<button data-job="next">换一题</button>':'')+'</div>');
+}
+function draw(){
+  const pool=unique(visible.filter(r=>!r.done||tab===2||view==='stars'));
+  if(!pool.length){$('modal').close();notify('当前没有可抽的题，请调整筛选条件。');return}
+  let choices=pool.filter(r=>!historySet.has(r.url));
+  if(!choices.length){pool.forEach(r=>historySet.delete(r.url));choices=pool}
+  const r=choices[Math.floor(Math.random()*choices.length)];
+  historySet.add(r.url);detail(r,true);
+}
+async function job(op,r){
+  if(locked)return;
+  if(op==='close')return $('modal').close();
+  if(op==='next')return draw();
+  if(op==='reveal'){revealed=true;return detail(r,drawMode,true)}
+  locked=true;
+  try{
+    if(op==='load'){
+      const fresh=await api('load');
+      data=fresh.map((v,id)=>({...v,id,src:source(v.url)}));
+      current=null;shuffle();render();return;
+    }
+    if(op==='done'||op==='star'){
+      const old=r[op];
+      await api(op,{url:r.url,old});
+      data.filter(x=>x.url===r.url).forEach(x=>x[op]=!old);
+      render();
+      if($('modal').open&&current===r)detail(r,drawMode,true);
+      else{
+        document.querySelector('[data-id="'+r.id+'"]')?.focus({preventScroll:true});
+        notify(op==='star'?(old?'已移出复做':'已加入复做'):(old?'已取消完成':'已打卡'));
+      }
+    }else await api('open',{key:op,url:r.url});
+  }catch(e){
+    $('modal').close();
+    const msg=e.message==='Failed to fetch'?'连接已断开，请重新启动题单打卡。':e.message;
+    if(!data.length)$('rows').innerHTML='<div class="empty">'+esc(msg)+'</div>';
+    notify(msg);
+  }finally{locked=false}
+}
+function shuffle(){
+  order=data.map(r=>r.id);
+  for(let i=order.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [order[i],order[j]]=[order[j],order[i]];
+  }
+}
+function zoom(n){
+  scale=Math.max(12,Math.min(20,n));
+  document.documentElement.style.setProperty('--size',scale+'px');
+  notify('列表字号 '+scale+' px');
+}
+$('nav').onclick=e=>{
+  const b=e.target.closest('[data-view]');if(!b)return;
+  view=b.dataset.view;if(innerWidth<=1050)document.body.classList.remove('toggled');
+  reset();
+};
+$('tabs').onclick=e=>{
+  const b=e.target.closest('[data-tab]');if(!b)return;
+  tab=+b.dataset.tab;render(true);
+};
+let timer;
+$('rows').onclick=e=>{
+  const g=e.target.closest('[data-fold]');
+  if(g){
+    const k=g.dataset.fold;
+    folds.has(k)?folds.delete(k):folds.add(k);render();return;
+  }
+  if(e.target.id==='reset'){if(view==='stars')view='all';reset();return}
+  const el=e.target.closest('[data-id]');if(!el)return;
+  const r=data[+el.dataset.id],b=e.target.closest('[data-job]');
+  clearTimeout(timer);
+  if(b){current=r;job(b.dataset.job,r);return}
+  if(e.detail>=2){current=r;job('url',r);return}
+  timer=setTimeout(()=>detail(r),330);
+};
+$('modal').onclick=e=>{
+  if(e.target===$('modal'))return $('modal').close();
+  const b=e.target.closest('[data-job]');if(b)job(b.dataset.job,current);
+};
+$('modal').onclose=()=>{
+  document.querySelector('.chosen')?.classList.remove('chosen');
+  if(current)document.querySelector('[data-id="'+current.id+'"]')?.classList.add('chosen');
+};
+$('q').oninput=$('source').onchange=$('level').onchange=()=>{folds.clear();render(true)};
+$('blind').onclick=()=>{blind=!blind;shuffle();folds.clear();render(true)};
+$('draw').onclick=draw;
+$('reload').onclick=()=>job('load');
+$('menu').onclick=$('shade').onclick=()=>document.body.classList.toggle('toggled');
+$('theme').onclick=()=>{$('theme').innerHTML=icon(document.documentElement.classList.toggle('dark')?'sun':'moon')};
+$('zoom').onclick=()=>zoom(scale>=18?14:scale+2);
+$('up').onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
+window.onscroll=()=>$('up').classList.toggle('visible',scrollY>420);
+$('help').onclick=()=>show(icon('keys')+'快捷键'+closeBtn+[['搜索题目','Ctrl F'],['查看详情','单击题目'],['打开题面','双击题目 / Enter'],['切换完成状态','Space'],['上下选择题目','↑ ↓'],['调整列表字号','Ctrl + / −'],['关闭详情','Esc']].map(([a,b])=>'<div class="shortcut">'+a+'<kbd>'+b+'</kbd></div>').join(''));
+document.onkeydown=e=>{
+  if(e.ctrlKey&&['+','=','-'].includes(e.key)){e.preventDefault();zoom(scale+(e.key==='-'?-1:1));return}
+  if($('modal').open){
+    if(e.key===' '&&current&&!e.repeat&&$('inside').querySelector('h2')){e.preventDefault();job('done',current)}
+    return;
+  }
+  if(e.ctrlKey&&e.key.toLowerCase()==='f'){e.preventDefault();$('q').focus();$('q').select();return}
+  if(e.target.matches('input,select'))return;
+  if(e.key==='?')return $('help').click();
+  const row=e.target.closest('[data-id]');
+  if(e.key==='ArrowUp'||e.key==='ArrowDown'){
+    const items=[...document.querySelectorAll('[data-id]')];if(!items.length)return;
+    e.preventDefault();
+    const pos=items.indexOf(row||document.querySelector('.chosen'));
+    const next=items[Math.max(0,Math.min(items.length-1,pos+(e.key==='ArrowUp'?-1:1)))];
+    current=data[+next.dataset.id];next.focus();next.scrollIntoView({block:'nearest'});return;
+  }
+  if(e.target.matches('button'))return;
+  const r=row?data[+row.dataset.id]:current;
+  if(r&&visible.includes(r)&&!e.repeat&&[' ','Enter'].includes(e.key)){
+    e.preventDefault();current=r;job(e.key===' '?'done':'url',r);
+  }
+};
+const lgGroup=document.createElement('optgroup');
+lgGroup.label='洛谷难度';
+luogu.slice(1).forEach((label,i)=>lgGroup.append(new Option(label,'LG'+(i+1))));
+$('level').append(lgGroup);
+setInterval(()=>api('ping').catch(()=>{}),30000);
+job('load');

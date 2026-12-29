@@ -4,13 +4,19 @@
 
 [下载 ZIP](https://github.com/Corrfun/xcpc-tracker/archive/refs/heads/main.zip) · [浏览完整题单](examples)
 
+![XCPC Tracker 浅色界面](docs/desktop.png)
+
+[查看深色界面](docs/dark.png)
+
 ## 运行
 
-需要 Python 3.10 或更新版本及 Tkinter，只用标准库。主要在 Windows 上测试。
+需要 Python 3.10 或更新版本及 Tkinter，只用标准库。新版界面使用 HTML、CSS 和 JavaScript，无需安装 Node.js。主要在 Windows 上测试。
 
 1. 下载 ZIP 并解压到可写目录。
 2. 双击 `题单打卡.pyw`。如果没有关联 Python，在解压目录打开终端运行 `python 题单打卡.pyw`。
 3. 首次启动会将 `examples/` 中的 5 份专项题单和难度、题解数据复制到 `data/`，已存在的同名文件不会被覆盖。
+
+Windows 优先通过 Edge 或 Chrome 打开独立窗口，其他环境使用默认浏览器。本地服务只监听 `127.0.0.1`，最后一次心跳约 4 分钟后退出。窗口长期休眠导致连接失效时，重新双击启动即可。原 Tk 界面保留在 `经典版.pyw`，两版共用同一份进度。
 
 ## 专项题单
 
@@ -32,13 +38,16 @@
 | --- | --- |
 | 点击完成列或按空格 | 切换完成状态。同一链接跨题单同步 |
 | 点击 ☆ | 加入复做列表，已通过的题也可以再抽 |
+| 单击题目 | 查看训练点、比赛入口与题解，支持深浅色切换 |
 | 双击题名或按 Enter | 打开题面 |
 | Ctrl+F | 搜索题号、标题、分组或训练点，多个关键词用空格分隔 |
 | 盲练 | 隐藏训练点、难度和分组，按链接去重并打乱顺序 |
 | 随机抽题 | 在当前筛选结果中抽取，默认抽未完成题目 |
 | Ctrl 加号键位 / Ctrl 减号 | 调整表格字号 |
 
-可按平台和难度筛选。「赛场真题」按比赛链接、本地路径或题名中的 ICPC、CCPC、UCup 标识筛选。难度为随包快照，CF 使用 [Codeforces rating](https://codeforces.com/)，AT 使用 [AtCoder Problems](https://kenkoooo.com/atcoder/) 的非官方估值。两个平台分别分档。题解可能是整场比赛的讲解。
+可按平台和难度筛选。「赛场真题」按比赛链接、本地路径或题名中的 ICPC、CCPC、UCup 标识筛选。难度为随包快照，CF 使用 [Codeforces rating](https://codeforces.com/)，AT 使用 [AtCoder Problems](https://kenkoooo.com/atcoder/) 的非官方估值。两个平台分别分档。
+
+洛谷题直接显示[洛谷难度](https://help.luogu.com.cn/manual/luogu/problem/difficulty)，来自 [2026-12-28 开放题库快照](https://cdn.luogu.com.cn/problemset-open/latest.ndjson.gz) 的 `difficulty` 字段，仅收录本题单对应的 161 个难度值。可在难度菜单中按原始等级选择。跨平台筛选时将 1～3、4～5、6、7～8 分别归入巩固、主练、进阶、挑战，四档划分仅供本工具选题。题解可能是整场比赛的讲解。
 
 ## 换成自己的题单
 
@@ -54,7 +63,7 @@
 
 - 使用 UTF-8 编码。每题一行，状态写 `☐` 或 `☑`。分隔符两侧各留一个空格，题名和训练点中避免竖线。
 - 支持 HTTPS 链接。想用本地题面时，在 `data/` 同级建 `Contest/`，链接写成 `../Contest/sample.pdf#page=2`，再用「赛场真题」筛选。仓库不附比赛 PDF。
-- `data/难度.json` 按题面链接记录 `["CF", 1800, 3]` 或 `["AT", 1100, 2]`。档位 1 至 4 分别对应巩固、主练、进阶、挑战。未登记也能打卡。`data/外站题解.json` 可以登记 AtCoder 官方 editorial 或 Codeforces 博客链接。
+- `data/难度.json` 按题面链接记录 `["CF", 1800, 3]` 或 `["AT", 1100, 2]` 或 `["LG", 4, 2]`。档位 1 至 4 分别对应巩固、主练、进阶、挑战。未登记也能打卡。`data/外站题解.json` 可以登记 AtCoder 官方 editorial 或 Codeforces 博客链接。
 
 ## 备份与更新
 
