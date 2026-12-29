@@ -23,6 +23,7 @@
 | ☐ | [2025 ICPC 南京 C · Distributing Candies](https://qoj.ac/contest/2581#problem-C) | 小于 n 的正因子有多大，两项之和要达到 n 时还有多少选择 |
 | ☐ | [CF1365F Swaps Again](https://codeforces.com/problemset/problem/1365/F) | 对称位置总是一起移动，区分整对置换和对内翻转 |
 | ☐ | [CF1983D Swap Dilemma](https://codeforces.com/problemset/problem/1983/D) | 两个排列同步交换，比较置换奇偶性 |
+| ☐ | [ABC296F Simultaneous Swap](https://atcoder.jp/contests/abc296/tasks/abc296_f) | 两边的交换共用一个下标，试着让一边复原而另一边完成三循环，再考虑重复元素对奇偶性的影响 |
 | ☐ | [CF1630A And Matching](https://codeforces.com/problemset/problem/1630/A) | 利用互补数配对清空按位与，只改少数几对补出目标 |
 
 ## 03 把最优值改成判定

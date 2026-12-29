@@ -96,15 +96,23 @@ SPLIT_EDITION = {
     "AdHoc题单.md": "e17e0974ba3ab93d9c72e513e71b8cc5ff99e416ad6bab5ef2bcac12a281b67a"
 }
 
+TOPIC_EDITION = {
+    "贪心题单.md": "e4bc1d73b23d315ad149cd93625247f48f4128828c10571c119ef929cd913c75",
+    "数据结构题单.md": "d772023774ca268fe8500c81591c9a78c3f379f210bcf8cc27aaade8de75e2f3",
+    "动态规划题单.md": "a0b900b3c9765c26f2f6966244bda3b32a18ea124c1e6e1051d5e96b6f761966",
+    "图论题单.md": "18da4acdff251cf45f693aba7bafc792d8fe798f105d7a32b5bbc4f479edef6e",
+    "AdHoc题单.md": "5689979415595e05ba7e7a03f93d9b7d432a267fe4cb8b036b56f8d011da98aa"
+}
+
 def upgrade_lists():
-    for filename, digest in PREVIOUS_EDITION.items():
+    for filename in PREVIOUS_EDITION.keys() | TOPIC_EDITION.keys():
         path = ROOT / filename
         if not path.is_file():
             continue
         original = path.read_bytes()
         text = original.decode('utf-8-sig').replace('\r\n', '\n')
         template = ROW.sub(lambda m: m[0].replace('☑', '☐', 1), text)
-        if hashlib.sha256(template.encode('utf8')).hexdigest() not in (digest, SPLIT_EDITION.get(filename)):
+        if hashlib.sha256(template.encode('utf8')).hexdigest() not in (PREVIOUS_EDITION.get(filename), SPLIT_EDITION.get(filename), TOPIC_EDITION.get(filename)):
             continue
         done = {m[3] for stem in MODULES.values() if (ROOT / (stem + '.md')).exists()
                 for m in ROW.finditer((ROOT / (stem + '.md')).read_text('utf8')) if m[1] == '☑'}
