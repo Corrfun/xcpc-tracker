@@ -15,6 +15,7 @@ const paths = {
   math:'M19 6V4H5l7 8-7 8h14v-2',dp:'M3 4h6v5H3ZM15 15h6v5h-6ZM6 9v8h9M9 6h9v9',
   geo:'M3 20 11 3l10 17H3Zm8-17v17m0-4h4v4',
   game:'M8 7H6q-2 0-3 5L2 17q0 4 3 2l4-4h6l4 4q3 2 3-2l-1-5q-1-5-3-5H8ZM6 11h4M8 9v4m7-2h.1m2.9-2h.1',
+  prune:'M3 4h18l-7 8v6l-4 2v-8L3 4Z',
   greedy:'M3 20h18M5 16l5-6 4 3 6-9m-6 1 6-1 1 6',
   idea:'M9 18h6m-5 3h4M9 15c0-3-4-3-4-7a7 7 0 0 1 14 0c0 4-4 4-4 7H9Z',
   graph:'M14.5 5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0ZM7 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Zm15 0a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0ZM11 7l-6 9m8-9 6 9M7 18h10',
@@ -30,7 +31,7 @@ const modules = {
   数据结构:['数据结构','ds','Data Structures'], 字符串:['字符串','str','Strings'], 数学:['数学','math','Mathematics'],
   DP:['动态规划','dp','Dynamic Programming'], 图论:['图论','graph','Graph Theory'],
   计算几何:['计算几何','geo','Geometry'], 博弈论:['博弈论','game','Game Theory'],
-  贪心:['贪心','greedy','Greedy'], 'Ad Hoc':['Ad Hoc','idea','Ad Hoc']
+  贪心:['贪心','greedy','Greedy'], 枚举优化:['枚举优化','prune','Enumeration'], 'Ad Hoc':['Ad Hoc','idea','Ad Hoc']
 };
 const luogu=['暂无评定','入门','普及-','普及','普及+/提高-','提高','提高+/省选-','省选/NOI-','NOI/NOI+/CTS'];
 const levels=['','巩固','主练','进阶','挑战','未分级'];

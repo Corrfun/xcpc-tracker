@@ -11,6 +11,7 @@ const paintTopic = (() => {
     graph:['#9b304b','#cb4562','#ec7a63','#ba365a','#ffd2ad'],
     geo:  ['#145954','#1e8073','#5eab72','#147665','#d5ff9e'],
     game: ['#392576','#6042ad','#4b7acd','#5944ba','#a5ebff'],
+    prune: ['#793062','#ac417b','#da6b87','#9f336f','#ffe1ac'],
     greedy: ['#145738','#21824a','#72aa38','#197341','#e5ff9d'],
     idea: ['#92401d','#c45a22','#f79546','#b54b16','#ffe69a']
   };
@@ -56,6 +57,10 @@ const paintTopic = (() => {
       move(36,15,path('M-27 24h54v-9l-9-7-4-32 10-8v-25H13v10H5v-10H-5v10h-8v-10h-11v25l10 8-4 32-9 7Z',shade))+
       move(-25,7,path('M-41 34h79l-6-13C38-12 24-51-4-58l-18-13 2 20-26 29 10 12 26-10Q-9-6-30 6L-36 21Z',glass)+
         dot(-18,-34,3,'var(--start)')+'<g stroke="var(--middle)">'+path('M-36 21H32M0-48Q26-25 17 10','none',4)+'</g>'),
+    prune:()=>path('M0-45V-25H-65V0M0-25H65V0M-65 0V23H-103V52M-65 23H-27V52M65 0V23H27V52M65 23H103V52','none',3)+
+      path('M0-45V-25H65V23H27V52','none',6)+dot(0,-45,13)+dot(-65,0,10,shade)+dot(65,0,12)+
+      dot(-103,52,8,shade)+dot(-27,52,8,shade)+dot(103,52,8,shade)+dot(27,52,15)+
+      '<path d="M19 52l6 6 10-13" stroke="var(--start)" stroke-width="4"/>',
     greedy:()=>[0,1,2,3].map(i=>move(i*49-75,47,
       '<rect x="-17" y="'+(-14-i*19)+'" width="34" height="'+(27+i*19)+'" rx="6" fill="url(#shadeFill)"/>'+
       '<rect x="-17" y="'+(-20-i*19)+'" width="34" height="'+(27+i*19)+'" rx="6" fill="url(#glass)"/>')).join('')+

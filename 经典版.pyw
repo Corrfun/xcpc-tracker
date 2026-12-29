@@ -35,7 +35,7 @@ import webbrowser
 BASE = Path(__file__).resolve().parent
 ROOT = BASE / 'data'
 MODULES = {'数据结构':'数据结构题单', '字符串':'字符串题单', '数学':'数学题单', 'DP':'动态规划题单', '图论':'图论题单',
-           '计算几何':'计算几何题单', '博弈论':'博弈论题单', '贪心':'贪心题单', 'Ad Hoc':'AdHoc题单'}
+           '计算几何':'计算几何题单', '博弈论':'博弈论题单', '贪心':'贪心题单', '枚举优化':'枚举优化题单', 'Ad Hoc':'AdHoc题单'}
 ROW = re.compile(r'^\| ([☐☑]) \| \[(.*?)\]\(([^)]+)\) \| (.*?) \|\r?$',re.M)
 
 def load(folder=ROOT):
@@ -112,15 +112,21 @@ GRAPH_MATH_EDITION = {
 
 NUMBER_THEORY_EDITION = {"数学题单.md": "47594a88d002ecbb7fa2048a69d209140f0c21c54dde54d0f651190122559db5"}
 
+ENUM_EDITION = {
+    "数据结构题单.md": "d306cc1077e6e388b4ced34481a63c1484cf4df1f07ddd6087a7259907b8e588",
+    "动态规划题单.md": "4a5a52cbdc5c84c74e7db7358b58fedff529abc6704e1b5062a37aa485429a21"
+}
+EDITIONS = (PREVIOUS_EDITION, SPLIT_EDITION, TOPIC_EDITION, GRAPH_MATH_EDITION, NUMBER_THEORY_EDITION, ENUM_EDITION)
+
 def upgrade_lists():
-    for filename in PREVIOUS_EDITION.keys() | TOPIC_EDITION.keys() | GRAPH_MATH_EDITION.keys():
+    for filename in set().union(*EDITIONS):
         path = ROOT / filename
         if not path.is_file():
             continue
         original = path.read_bytes()
         text = original.decode('utf-8-sig').replace('\r\n', '\n')
         template = ROW.sub(lambda m: m[0].replace('☑', '☐', 1), text)
-        if hashlib.sha256(template.encode('utf8')).hexdigest() not in (PREVIOUS_EDITION.get(filename), SPLIT_EDITION.get(filename), TOPIC_EDITION.get(filename), GRAPH_MATH_EDITION.get(filename), NUMBER_THEORY_EDITION.get(filename)):
+        if hashlib.sha256(template.encode('utf8')).hexdigest() not in (version.get(filename) for version in EDITIONS):
             continue
         done = {m[3] for stem in MODULES.values() if (ROOT / (stem + '.md')).exists()
                 for m in ROW.finditer((ROOT / (stem + '.md')).read_text('utf8')) if m[1] == '☑'}
@@ -244,7 +250,7 @@ def editorials(folder=ROOT):
         raw=json.loads((BASE/'examples/外站题解.json').read_text('utf8'))
         raw.update(json.loads((folder/'外站题解.json').read_text('utf8')))
         return {k:v for k,v in raw.items() if isinstance(v,str) and
-                re.fullmatch(r'https://(?:atcoder\.jp/contests/[a-z0-9_]+/editorial/\d+|codeforces\.com/blog/entry/\d+)',v)}
+                re.fullmatch(r'https://(?:atcoder\.jp/contests/[a-z0-9_]+/editorial(?:/\d+)?|www\.luogu\.com\.cn/problem/solution/P\d+|codeforces\.com/blog/entry/\d+)',v)}
     except (OSError,ValueError,AttributeError):
         return {}
 
