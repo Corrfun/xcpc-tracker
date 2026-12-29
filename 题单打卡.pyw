@@ -87,7 +87,9 @@ def navigation(rows):
     for _, _, _, title, url, _ in rows:
         cf = re.fullmatch(r'https://codeforces\.com/problemset/problem/([0-9]+)/[A-Za-z0-9]+', url)
         at = re.fullmatch(r'(https://atcoder\.jp/contests/[a-z0-9_]+)/tasks/[a-z0-9_]+', url)
-        if cf:
+        if url.startswith('https://qoj.ac/contest/'):
+            result[url] = (title, url.split('#')[0].split('/problem/')[0], '', 0)
+        elif cf:
             result[url] = (title, 'https://codeforces.com/contest/' + cf[1], '', 0)
         elif at:
             result[url] = (title, at[1], '', 0)
@@ -139,7 +141,7 @@ def filtered(data,nav,stars,mod,query,mode,only_local,blind):
         if mode=='未完成' and mark=='☑':continue
         if mode=='已完成' and mark!='☑':continue
         if mode=='复做' and url not in stars:continue
-        if only_local and not url.startswith('../Contest/'):continue
+        if only_local and not url.startswith(('../Contest/', 'https://qoj.ac/contest/')) and not re.search(r'ICPC|CCPC|UCup', title, re.I):continue
         if blind and url in seen:continue
         full=nav.get(url,('',))[0]
         text=' '.join([title,full,url]+([] if blind else [section,tip,m])).casefold()
@@ -256,9 +258,9 @@ def main():
     choice(mod,['全部',*MODULES],10)
     choice(mode,['全部进度','未完成','已完成','复做'],10)
     choice(level,LEVELS,10)
-    choice(platform,['全部来源','Codeforces','AtCoder','洛谷','其他'],12)
+    choice(platform,['全部来源','Codeforces','AtCoder','洛谷','QOJ','其他'],12)
     ttk.Button(bar,text='刷新',command=lambda:reload_data(True)).pack(side='right')
-    for text,var in [('盲练',blind),('本地真题',local)]:
+    for text,var in [('盲练',blind),('赛场真题',local)]:
         ttk.Checkbutton(bar,text=text,variable=var).pack(side='right',padx=px(8))
     ttk.Label(bar,text='搜索').pack(side='left',padx=px(6))
     entry=ttk.Entry(bar,textvariable=query,width=12,font=font(14))
@@ -359,7 +361,7 @@ def main():
         recent='新增' in terms
         if recent:terms.remove('新增')
         ids=list(filtered(data,nav,stars,mod.get(),' '.join(terms),mode.get(),local.get(),blind.get()))
-        hosts={'Codeforces':'https://codeforces.com/', 'AtCoder':'https://atcoder.jp/', '洛谷':'https://www.luogu.com.cn/'}
+        hosts={'Codeforces':'https://codeforces.com/', 'AtCoder':'https://atcoder.jp/', '洛谷':'https://www.luogu.com.cn/', 'QOJ':'https://qoj.ac/'}
         if platform.get()=='其他':
             ids=[i for i in ids if not data[i][4].startswith(tuple(hosts.values()))]
         elif platform.get() in hosts:
@@ -423,7 +425,7 @@ def main():
         if kind=='source':url=source
         if kind=='solution':url=(ed or online.get(url,''))+(f'#page={num}' if num else '')
         if not url:return
-        try:open_url(url)
+        try:open_url(url.split('#problem-')[0])
         except Exception as exc:messagebox.showerror('打开失败',str(exc))
 
     def toggle(is_star=False):
@@ -473,20 +475,7 @@ def main():
     tree.bind('<space>',lambda e:toggle())
     tree.bind('<Return>',lambda e:visit('task'))
     app.bind('<Control-f>',lambda e:entry.focus_set())
-    def source_changed(*_):
-        if platform.get()!='全部来源' and local.get():
-            local.set(False)
-        else:
-            render()
-
-    def local_changed(*_):
-        if local.get() and platform.get()!='全部来源':
-            platform.set('全部来源')
-        else:
-            render()
-
-    platform.trace_add('write',source_changed)
-    local.trace_add('write',local_changed)
+    for var in (local,platform):var.trace_add('write',render)
     for var in (mod,query,mode,blind,level):var.trace_add('write',render)
     app.bind('<Control-equal>',lambda e:resize(1))
     app.bind('<Control-minus>',lambda e:resize(-1))

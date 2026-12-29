@@ -2,7 +2,7 @@
 
 用 Markdown 管理算法训练进度的本地桌面工具。可以在窗口里勾选，也可以在 Typora 里直接改题单。无需注册，启动时不联网。
 
-[下载 ZIP](https://github.com/Corrfun/xcpc-tracker/archive/refs/heads/main.zip) · [浏览示例题单](examples)
+[下载 ZIP](https://github.com/Corrfun/xcpc-tracker/archive/refs/heads/main.zip) · [浏览完整题单](examples)
 
 ## 运行
 
@@ -10,9 +10,21 @@
 
 1. 下载 ZIP 并解压到可写目录。
 2. 双击 `题单打卡.pyw`。如果没有关联 Python，在解压目录打开终端运行 `python 题单打卡.pyw`。
-3. 首次启动会将 `examples/` 中的 5 份示例题单和难度、题解数据复制到 `data/`，已存在的同名文件不会被覆盖。
+3. 首次启动会将 `examples/` 中的 5 份专项题单和难度、题解数据复制到 `data/`，已存在的同名文件不会被覆盖。
 
-示例收录 30 道 Codeforces 和 AtCoder 题目，涵盖数据结构、字符串、数学、动态规划和图论。打开题面、比赛或题解需要联网。
+## 专项题单
+
+五个模块共 780 条训练记录，按链接去重后为 **750 道题**。同一道题可在不同模块练不同的思路。每节先简述方法，再列出题目和训练点。
+
+| 题单 | 条目数 |
+| --- | ---: |
+| [数据结构](examples/数据结构题单.md) | 241 |
+| [字符串](examples/字符串题单.md) | 144 |
+| [数学](examples/数学题单.md) | 123 |
+| [动态规划](examples/动态规划题单.md) | 133 |
+| [图论](examples/图论题单.md) | 139 |
+
+打开题面、比赛或题解需要联网。部分区域赛链接进入 QOJ 赛场，需要登录后按题号选题。比赛链接末尾的 `#problem-A` 等标记用于区分同一比赛的不同题目。仓库只收录题目链接和训练笔记，不包含赛卷或题解原文。
 
 ## 用法
 
@@ -26,7 +38,7 @@
 | 随机抽题 | 在当前筛选结果中抽取，默认抽未完成题目 |
 | Ctrl 加号键位 / Ctrl 减号 | 调整表格字号 |
 
-难度为随包快照，CF 使用 [Codeforces rating](https://codeforces.com/)，AT 使用 [AtCoder Problems](https://kenkoooo.com/atcoder/) 的非官方估值。两个平台分别分档。题解可能是整场比赛的讲解。
+可按平台和难度筛选。「赛场真题」按比赛链接、本地路径或题名中的 ICPC、CCPC、UCup 标识筛选。难度为随包快照，CF 使用 [Codeforces rating](https://codeforces.com/)，AT 使用 [AtCoder Problems](https://kenkoooo.com/atcoder/) 的非官方估值。两个平台分别分档。题解可能是整场比赛的讲解。
 
 ## 换成自己的题单
 
@@ -41,11 +53,11 @@
 ```
 
 - 使用 UTF-8 编码。每题一行，状态写 `☐` 或 `☑`。分隔符两侧各留一个空格，题名和训练点中避免竖线。
-- 支持 HTTPS 链接。想用本地题面时，在 `data/` 同级建 `Contest/`，链接写成 `../Contest/sample.pdf#page=2`，再用「本地真题」筛选。仓库不附比赛 PDF。
+- 支持 HTTPS 链接。想用本地题面时，在 `data/` 同级建 `Contest/`，链接写成 `../Contest/sample.pdf#page=2`，再用「赛场真题」筛选。仓库不附比赛 PDF。
 - `data/难度.json` 按题面链接记录 `["CF", 1800, 3]` 或 `["AT", 1100, 2]`。档位 1 至 4 分别对应巩固、主练、进阶、挑战。未登记也能打卡。`data/外站题解.json` 可以登记 AtCoder 官方 editorial 或 Codeforces 博客链接。
 
 ## 备份与更新
 
-打卡直接写入 `data/` 里的 Markdown，星标写入 `data/复做.json`。备份或换电脑时复制整个 `data/`。升级时保留该目录。Git 默认忽略 `data/` 和 `Contest/`，请单独备份。
+打卡直接写入 `data/` 里的 Markdown，星标写入 `data/复做.json`。备份或换电脑时复制整个 `data/`。升级时保留该目录。若之前下载了 30 题示例版，先关闭程序，将原 `data/` 改名备份，重启生成完整题单，再按题目链接迁移原进度。Git 默认忽略 `data/` 和 `Contest/`，请单独备份。
 
 运行 `python -m tkinter` 可检查本机是否具备图形环境。无法双击启动时，用终端执行脚本可查看报错。
