@@ -23,6 +23,7 @@
 | 完成 | 题目 | 主要训练点 |
 | :---: | --- | --- |
 | ☐ | [2025 ICPC 南京 C · Distributing Candies](https://qoj.ac/contest/2581#problem-C) | 小于 n 的正因子有多大，两项之和要达到 n 时还有多少选择 |
+| ☐ | [CF2278E Swap and Negate](https://codeforces.com/problemset/problem/2278/E) | 按下标奇偶给数组交替变号，把交换并取反还原成普通相邻交换，再分配正负号位置 |
 | ☐ | [CF1365F Swaps Again](https://codeforces.com/problemset/problem/1365/F) | 对称位置总是一起移动，区分整对置换和对内翻转 |
 | ☐ | [CF1983D Swap Dilemma](https://codeforces.com/problemset/problem/1983/D) | 两个排列同步交换，比较置换奇偶性 |
 | ☐ | [ABC296F Simultaneous Swap](https://atcoder.jp/contests/abc296/tasks/abc296_f) | 两边的交换共用一个下标，试着让一边复原而另一边完成三循环，再考虑重复元素对奇偶性的影响 |
@@ -47,7 +48,9 @@
 | :---: | --- | --- |
 | ☐ | [CF1627C Not Assigning](https://codeforces.com/problemset/problem/1627/C) | 从度数为三的点推出矛盾，在路径上交替赋质数 |
 | ☐ | [CF1559C Mocha and Hiking](https://codeforces.com/problemset/problem/1559/C) | 找到能把额外顶点插入有向链的位置，单独处理首尾 |
+| ☐ | [CF2271C XOR Problem](https://codeforces.com/problemset/problem/2271/C) | 改为构造前缀异或序列，比较同值第几次出现时收益归零，再安排相邻异或不超过上界 |
 | ☐ | [CF1325D Ehab the Xorcist](https://codeforces.com/problemset/problem/1325/D) | 按异或与总和的差分类，依次判断零个到三个数能否实现 |
+| ☐ | [ARC231B Three Mex](https://atcoder.jp/contests/arc231/tasks/arc231_b) | 先放入两个 mex 强制存在的数，检查是否已异或出禁值，再用同一个新高位补齐缺少的结果 |
 | ☐ | [CF1497C2 k-LCM (hard version)](https://codeforces.com/problemset/problem/1497/C2) | 先拆出若干个 1，把剩余问题压到三个数 |
 | ☐ | [CF1854A1 Dual (Easy Version)](https://codeforces.com/problemset/problem/1854/A1) | 先统一符号，再决定从哪一端做累加 |
 | ☐ | [CF1854A2 Dual (Hard Version)](https://codeforces.com/problemset/problem/1854/A2) | 分别核算两种统一符号方案的操作数，卡住更紧的上限 |
@@ -75,7 +78,9 @@
 
 | 完成 | 题目 | 主要训练点 |
 | :---: | --- | --- |
+| ☐ | [ARC220A Sum of Reciprocals of Squares](https://atcoder.jp/contests/arc220/tasks/arc220_a) | 将一个平方倒数拆成四个相同的平方倒数，长度增加三，按模三分别准备初始构造 |
 | ☐ | [CF1503A Balance the Bits](https://codeforces.com/problemset/problem/1503/A) | 两串相同的位置统一分配左右括号，不同的位置如何保证前缀都合法 |
+| ☐ | [ARC227B Know Your Place](https://atcoder.jp/contests/arc227/tasks/arc227_b) | 暂时移走所有最大值，递归排好更小的数，再把最大值整批插到满足左侧较小元素个数的位置 |
 | ☐ | [2026 ICPC 西安 J · Journey](https://qoj.ac/contest/4593#problem-J) | 首字符匹配相邻或末尾，连边后把剩下的两个单次出现值合并，保持每个值出现两次 |
 | ☐ | [CF1304D Shortest and Longest LIS](https://codeforces.com/problemset/problem/1304/D) | 按连续不等号分段，固定一段极值后让剩余位置仍能用连续值域构造 |
 
@@ -103,8 +108,10 @@
 | :---: | --- | --- |
 | ☐ | [CF1167B Lost Numbers](https://codeforces.com/problemset/problem/1167/B) | 最多 4 问，枚举排列并用已知乘积排除候选 |
 | ☐ | [ABC337E Bad Juice](https://atcoder.jp/contests/abc337/tasks/abc337_e) | 一次提交全部分组，用最少的二进制回答区分 N 个位置 |
+| ☐ | [CF2287A2 Yukari Yakumo and the Boundary Stones (Hard Version)](https://codeforces.com/problemset/problem/2287/A2) | 一次询问要区分 n+1 种初态，设计重复指令块，让最优前缀停在哪一块对应初始强度为二的石头数 |
 | ☐ | [CF1556D Take a Guess](https://codeforces.com/problemset/problem/1556/D) | 最多 2n 问，用 AND 与 OR 求两数和，前三个位置联立 |
 | ☐ | [CF2300E Pochita the Rock!](https://codeforces.com/problemset/problem/2300/E) | 只有最小值能区分最大和次大，先用一个基准分组，再跨组询问，每次排除一个极值候选 |
+| ☐ | [ARC233A Strange Subset Sum](https://atcoder.jp/contests/arc233/tasks/arc233_a) | 先按和为 N 的互补对分类，利用集合大小只查较小一组的补数，再证明无二元解时只需考虑三元解 |
 | ☐ | [ABC313D Odd or Even](https://atcoder.jp/contests/abc313/tasks/abc313_d) | 最多 N 问，每次恰选奇数 K 个位置，先求相对关系再定绝对值 |
 | ☐ | [CF1665D GCD Guess](https://codeforces.com/problemset/problem/1665/D) | 30 问，从低位向上构造两个偏移量，让 gcd 暴露下一位 |
 | ☐ | [2026 ICPC 成都 H · Hidden Order](https://qoj.ac/contest/4607#problem-H) | 至多 2n−3 问，严格大于返回否时还可能相等，按自适应回答验算 |
@@ -129,6 +136,7 @@
 | :---: | --- | --- |
 | ☐ | [2026 CCPC 长春 I · 事不过三](https://qoj.ac/contest/4582/problem/22918) | 发送 n 位串，接收端只见长度不超过 ⌊3n/2⌋ 的无三连串，检查分块交界 |
 | ☐ | [2026 辽宁省赛 M · 猫猫虫想吃麦香鱼 2](https://qoj.ac/contest/4707/problem/25517) | 编码三层以内的树，至多传 n−1 个不超过 n−1 的数，利用已知 BFS 顺序 |
+| ☐ | [CF2284D The Theorem of Two Cans](https://codeforces.com/problemset/problem/2284/D) | 用与顶点一是否同色传递比特，证明改边保持二分图的两侧划分，用非二分图编码无法连通的特例 |
 | ☐ | [2026 ICPC 成都 I · Invisible Edges](https://qoj.ac/contest/4607#problem-I) | 森林每点只留一个 1 到 2n 的标号，重编号后如何从标号恢复父子关系 |
 | ☐ | [2026 ICPC 深圳邀请赛 H · Telepathy](https://qoj.ac/contest/3588#problem-H) | 只能往小集合里加一个数，接收方从打乱后的集合中认出新增元素 |
 | ☐ | [UCup 4-13 Ōokayama K · Two-Way Communication](https://qoj.ac/contest/2921#problem-K) | 两人各有一个 64 位数，合计最多发送 76 位，双方都要知道较小值 |
