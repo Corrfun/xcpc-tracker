@@ -15,7 +15,7 @@ BASE = Path(__file__).resolve().parent
 core = runpy.run_path(str(BASE / '经典版.pyw'))
 TOKEN = secrets.token_urlsafe(32)
 LOCK = threading.Lock()
-FILES = {'/': ('index.html', 'text/html'), '/app.js': ('app.js', 'text/javascript'),
+FILES = {'/themes.js': ('themes.js', 'text/javascript'), '/': ('index.html', 'text/html'), '/app.js': ('app.js', 'text/javascript'),
          '/app.css': ('app.css', 'text/css'), '/art.svg': ('art.svg', 'image/svg+xml')}
 
 

@@ -9,7 +9,7 @@ const paths = {
   keys:'M3 5h18v14H3ZM6 9h.1M10 9h.1M14 9h.1M18 9h.1M6 12h.1M10 12h.1M14 12h.1M18 12h.1M9 15h6',
   all:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
   star:'m12 2 3 6.4 7 1-5 5 .98 7L12 18l-6 3.4 1-7-5-5 7-1Z',
-  cup:'M6 3h12v5a6 6 0 0 1-12 0ZM6 5H2q0 7 6 7m10-7h4q0 7-6 7m-4 2v6m-5 1h10',
+  back:'M20 12H4m7-7-7 7 7 7',
   ds:'m2 7 10-5 10 5-10 5Zm0 5 10 5 10-5M2 17l10 5 10-5',
   str:'M5 4h14M12 4v16M8 20h8M5 4v3m14-3v3',
   math:'M19 6V4H5l7 8-7 8h14v-2',dp:'M3 4h6v5H3ZM15 15h6v5h-6ZM6 9v8h9M9 6h9v9',
@@ -25,15 +25,15 @@ const icon = key => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" 
 const esc = v => String(v ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 document.querySelectorAll('[data-icon]').forEach(b=>b.insertAdjacentHTML('afterbegin',icon(b.dataset.icon)));
 const modules = {
-  all:['全部题目','all','All problems'], stars:['星标复做','star','Review'], contest:['赛场真题','cup','Contests'],
+  all:['全部题目','all','All problems'], stars:['星标复做','star','Review'],
   数据结构:['数据结构','ds','Data Structures'], 字符串:['字符串','str','Strings'], 数学:['数学','math','Mathematics'],
   DP:['动态规划','dp','Dynamic Programming'], 图论:['图论','graph','Graph Theory'],
   计算几何:['计算几何','geo','Geometry'], 博弈论:['博弈论','game','Game Theory'],
-  'Ad Hoc':['Ad Hoc','idea','Greedy · Construction · Interaction']
+  'Ad Hoc':['Ad Hoc','idea','Ad Hoc']
 };
 const luogu=['暂无评定','入门','普及-','普及','普及+/提高-','提高','提高+/省选-','省选/NOI-','NOI/NOI+/CTS'];
 const levels=['','巩固','主练','进阶','挑战','未分级'];
-let data=[], view='数据结构', tab=0, blind=false, current=null, visible=[], order=[], locked=false, scale=15;
+let data=[], view='all', inTopic=false, section=null, tab=0, blind=false, current=null, visible=[], order=[], locked=false, scale=15;
 const historySet=new Set(), folds=new Set();
 let toastTimer, drawMode=false, revealed=false;
 function notify(msg){
@@ -66,19 +66,54 @@ function logo(r){
 function subset(key){
   if(key==='all')return data;
   if(key==='stars')return data.filter(r=>r.star);
-  if(key==='contest')return data.filter(r=>r.src==='本地'||r.url.includes('qoj.ac/contest/')||/ICPC|CCPC|UCup/i.test(r.title));
   return data.filter(r=>r.mod===key);
 }
-function summary(){
-  let nav='<div class="navtitle">训练</div>';
-  for(const [key,[label,symbol]] of Object.entries(modules)){
-    if(key==='数据结构')nav+='<div class="navtitle">专项题单</div>';
-    nav+='<button data-view="'+key+'" class="'+(view===key?'active':'')+'">'+icon(symbol)+label+'<small>'+unique(subset(key)).length+'</small></button>';
+const isXCPC=r=>r.src==='本地'||r.url.includes('qoj.ac/contest/')||/ICPC|CCPC|UCup/i.test(r.title);
+const compact=matchMedia('(max-width:600px)');
+function sectionName(s){
+  return s.replace(/^(\d+\s*|[一二三四五六七八九十]+、)/,'')||'未分组';
+}
+function sectionMenu(){
+  const rows=subset(view);
+  const groups=new Map();
+  for(const r of rows){
+    if(!groups.has(r.section))groups.set(r.section,[]);
+    groups.get(r.section).push(r);
   }
+  if(!groups.has(section))section=null;
+  let html='<div class="navhead"><button data-back>'+icon('back')+'返回上一级</button>'+
+    '<div class="navtitle">'+modules[view][0]+' · 小节目录</div></div>';
+  function item(key,name,items,index){
+    const count=unique(items), done=count.filter(r=>r.done).length;
+    const prefix=key===null?icon('all'):'<span class="num">'+String(index).padStart(2,'0')+'</span>';
+    return '<button data-section="'+esc(key??'')+'" class="chapter '+(key===section?'active':'')+'">'+
+      prefix+'<span>'+esc(name)+'</span><small>'+done+'/'+count.length+'</small></button>';
+  }
+  html+=item(null,'全部小节',rows);
+  let i=0;
+  for(const [key,items] of groups){
+    i++;
+    html+=item(key,blind?'小节 '+i:sectionName(key),items,i);
+  }
+  return html;
+}
+function summary(){
+  let nav='';
+  if(inTopic)nav=sectionMenu();
+  else{
+    nav='<div class="navtitle">训练</div>';
+    for(const [key,[label,symbol]] of Object.entries(modules)){
+      if(key==='数据结构')nav+='<div class="navtitle">专项题单</div>';
+      nav+='<button data-view="'+key+'" class="'+(view===key?'active':'')+'">'+icon(symbol)+label+'<small>'+unique(subset(key)).length+'</small></button>';
+    }
+  }
+  const scroll=$('nav').scrollTop;
   $('nav').innerHTML=nav;
+  $('nav').scrollTop=scroll;
   const all=unique(data), done=all.filter(r=>r.done).length, ratio=Math.round(100*done/(all.length||1));
   $('total').innerHTML='<div class="ring" style="--pct:'+ratio+'%"><b>'+ratio+'%</b></div><div><small>总训练进度</small><b>'+done+' / '+all.length+'</b> 题</div>';
   const [label,symbol,en]=modules[view];
+  paintTopic(symbol);
   $('current').textContent=$('heading').textContent=label;
   $('kicker').innerHTML=icon(symbol)+en;
 }
@@ -86,7 +121,8 @@ function matches(){
   const terms=$('q').value.trim().toLowerCase().split(/\s+/);
   const src=$('source').value, lv=$('level').value;
   const base=subset(view).filter(r=>{
-    if(src!=='全部来源' && r.src!==src && !(src==='其他'&&r.src==='本地'))return false;
+    if(section!==null && r.section!==section)return false;
+    if(src==='XCPC' ? !isXCPC(r) : src!=='全部来源' && r.src!==src)return false;
     if(lv.startsWith('LG')){
       if(r.rating?.[0]!=='LG'||Number(lv.slice(2))!==r.rating[1])return false;
     }else if(lv!=='全部难度' && levels[r.rating?.[2]||5]!==lv)return false;
@@ -124,12 +160,15 @@ function render(top=false){
       if(!groups.has(k))groups.set(k,[]);
       groups.get(k).push(r);
     }
-    let i=0;
+    const indices=new Map();
+    for(const r of data){
+      if(!indices.has(r.mod))indices.set(r.mod,new Set());
+      indices.get(r.mod).add(r.section);
+    }
     for(const [key,group] of groups){
       const {mod,section}=group[0], folded=folds.has(key);
-      const title=section.replace(/^(\d+\s*|[一二三四五六七八九十]+、)/,'');
-      i++;
-      const number=section.match(/^\d+/)?.[0]||String(i).padStart(2,'0');
+      const title=sectionName(section);
+      const number=String([...indices.get(mod)].indexOf(section)+1).padStart(2,'0');
       html+='<button class="group" data-fold="'+esc(key)+'" aria-expanded="'+!folded+'">'+icon(folded?'right':'down')+'<span class="seq">'+number+'</span>'+
         esc((view===mod?'':modules[mod][0]+' · ')+(title||'未分组'))+'<small>'+group.filter(r=>r.done).length+' / '+group.length+'</small></button>';
       if(!folded)html+=group.map(row).join('');
@@ -214,10 +253,27 @@ function zoom(n){
   notify('列表字号 '+scale+' px');
 }
 $('nav').onclick=e=>{
-  const b=e.target.closest('[data-view]');if(!b)return;
-  view=b.dataset.view;if(innerWidth<=1050)document.body.classList.remove('toggled');
-  reset();
+  const b=e.target.closest('button');if(!b)return;
+  if(b.hasAttribute('data-back')){
+    inTopic=false;
+    summary();
+    $('nav').scrollTop=0;
+    return;
+  }
+  if(b.hasAttribute('data-section')){
+    section=b.dataset.section||null;
+    current=null;folds.clear();render(true);
+  }else{
+    view=b.dataset.view;
+    inTopic=view!=='all'&&view!=='stars';
+    section=null;
+    reset();
+    $('nav').scrollTop=0;
+    if(inTopic)return;
+  }
+  if(compact.matches)document.body.classList.remove('toggled');
 };
+compact.addEventListener('change',()=>document.body.classList.remove('toggled'));
 $('tabs').onclick=e=>{
   const b=e.target.closest('[data-tab]');if(!b)return;
   tab=+b.dataset.tab;render(true);
@@ -229,7 +285,7 @@ $('rows').onclick=e=>{
     const k=g.dataset.fold;
     folds.has(k)?folds.delete(k):folds.add(k);render();return;
   }
-  if(e.target.id==='reset'){if(view==='stars')view='all';reset();return}
+  if(e.target.id==='reset'){if(view==='stars')view='all';section=null;reset();return}
   const el=e.target.closest('[data-id]');if(!el)return;
   const r=data[+el.dataset.id],b=e.target.closest('[data-job]');
   clearTimeout(timer);

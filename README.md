@@ -33,11 +33,13 @@ Windows 优先通过 Edge 或 Chrome 打开独立窗口，其他环境使用默�
 | [博弈论](examples/博弈论题单.md) | 41 |
 | [Ad Hoc](examples/AdHoc题单.md) | 79 |
 
-Ad Hoc 包含贪心、思维、构造、交互和通信。选中该专题后搜索「交互题」或「通信题」即可单练。升级时保留 `data/`，重新启动程序会补上缺少的题单，并按链接继承已有进度。
+Ad Hoc 包含贪心、思维、构造、交互和通信。选中该专题后在左栏点「交互题」或「通信题」即可单练。升级时保留 `data/`，重新启动程序会补上缺少的题单，并按链接继承已有进度。
 
 打开题面、比赛或题解需要联网。部分区域赛链接进入 QOJ 赛场，需要登录后按题号选题。比赛链接末尾的 `#problem-A` 等标记用于区分同一比赛的不同题目。仓库只收录题目链接和训练笔记，不包含赛卷或题解原文。
 
 ## 用法
+
+点左栏的专题即可查看小节目录。点小节限定列表和抽题范围，点「全部小节」查看整个专题。「返回上一级」只切换目录，保留当前列表。窗口宽度不超过 600 像素时，点左上角菜单展开目录。
 
 | 操作 | 效果 |
 | --- | --- |
@@ -50,7 +52,7 @@ Ad Hoc 包含贪心、思维、构造、交互和通信。选中该专题后搜�
 | 随机抽题 | 在当前筛选结果中抽取，默认抽未完成题目 |
 | Ctrl 加号键位 / Ctrl 减号 | 调整表格字号 |
 
-可按平台和难度筛选。「赛场真题」按比赛链接、本地路径或题名中的 ICPC、CCPC、UCup 标识筛选。难度为随包快照，CF 使用 [Codeforces rating](https://codeforces.com/)，AT 使用 [AtCoder Problems](https://kenkoooo.com/atcoder/) 的非官方估值。两个平台分别分档。
+可按平台和难度筛选。来源中的「XCPC」按比赛链接、本地路径或题名中的 ICPC、CCPC、UCup 标识筛选。难度为随包快照，CF 使用 [Codeforces rating](https://codeforces.com/)，AT 使用 [AtCoder Problems](https://kenkoooo.com/atcoder/) 的非官方估值。两个平台分别分档。
 
 洛谷题直接显示[洛谷难度](https://help.luogu.com.cn/manual/luogu/problem/difficulty)，来自 [2026-12-28 开放题库快照](https://cdn.luogu.com.cn/problemset-open/latest.ndjson.gz) 的 `difficulty` 字段，仅收录本题单对应的 172 个难度值。可在难度菜单中按原始等级选择。跨平台筛选时将 1～3、4～5、6、7～8 分别归入巩固、主练、进阶、挑战，四档划分仅供本工具选题。题解可能是整场比赛的讲解。
 
@@ -67,7 +69,7 @@ Ad Hoc 包含贪心、思维、构造、交互和通信。选中该专题后搜�
 ```
 
 - 使用 UTF-8 编码。每题一行，状态写 `☐` 或 `☑`。分隔符两侧各留一个空格，题名和训练点中避免竖线。
-- 支持 HTTPS 链接。想用本地题面时，在 `data/` 同级建 `Contest/`，链接写成 `../Contest/sample.pdf#page=2`，再用「赛场真题」筛选。仓库不附比赛 PDF。
+- 支持 HTTPS 链接。想用本地题面时，在 `data/` 同级建 `Contest/`，链接写成 `../Contest/sample.pdf#page=2`，再用来源「XCPC」筛选。仓库不附比赛 PDF。
 - `data/难度.json` 按题面链接记录 `["CF", 1800, 3]` 或 `["AT", 1100, 2]` 或 `["LG", 4, 2]`。档位 1 至 4 分别对应巩固、主练、进阶、挑战。未登记也能打卡。`data/外站题解.json` 可以登记 AtCoder 官方 editorial 或 Codeforces 博客链接。
 
 ## 备份与更新
