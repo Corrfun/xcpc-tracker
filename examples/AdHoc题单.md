@@ -9,7 +9,9 @@
 | 完成 | 题目 | 主要训练点 |
 | :---: | --- | --- |
 | ☐ | [CF1207B Square Filling](https://codeforces.com/problemset/problem/1207/B) | 枚举全为 1 的小方块，用覆盖结果反验原图 |
+| ☐ | [CF2290F Value Counters](https://codeforces.com/problemset/problem/2290/F) | 把计数器写成左侧较小数个数减右侧较大数个数，消去左侧较大数后直接还原位置 |
 | ☐ | [ABC216D Pair of Balls](https://atcoder.jp/contests/abc216/tasks/abc216_d) | 从暴露的颜色配对开始删除，检查是否会卡在环上 |
+| ☐ | [ABC484D Move One Card Left](https://atcoder.jp/contests/abc484/tasks/abc484_d) | 对同一结果取首末不同位置作为唯一操作区间，数两端都发生变化的移法，原序列单算 |
 | ☐ | [CF1618F Reverse](https://codeforces.com/problemset/problem/1618/F) | 从目标二进制串反推，判断翻转及末尾补位能留下哪些核心片段 |
 | ☐ | [CF1644D Cross Coloring](https://codeforces.com/problemset/problem/1644/D) | 倒序看每次染色，判断是否至少留下一个可见格子 |
 | ☐ | [CF1638D Big Brush](https://codeforces.com/problemset/problem/1638/D) | 倒着擦除同色方块，只重新检查与它相交的方块 |
@@ -102,6 +104,7 @@
 | ☐ | [CF1167B Lost Numbers](https://codeforces.com/problemset/problem/1167/B) | 最多 4 问，枚举排列并用已知乘积排除候选 |
 | ☐ | [ABC337E Bad Juice](https://atcoder.jp/contests/abc337/tasks/abc337_e) | 一次提交全部分组，用最少的二进制回答区分 N 个位置 |
 | ☐ | [CF1556D Take a Guess](https://codeforces.com/problemset/problem/1556/D) | 最多 2n 问，用 AND 与 OR 求两数和，前三个位置联立 |
+| ☐ | [CF2300E Pochita the Rock!](https://codeforces.com/problemset/problem/2300/E) | 只有最小值能区分最大和次大，先用一个基准分组，再跨组询问，每次排除一个极值候选 |
 | ☐ | [ABC313D Odd or Even](https://atcoder.jp/contests/abc313/tasks/abc313_d) | 最多 N 问，每次恰选奇数 K 个位置，先求相对关系再定绝对值 |
 | ☐ | [CF1665D GCD Guess](https://codeforces.com/problemset/problem/1665/D) | 30 问，从低位向上构造两个偏移量，让 gcd 暴露下一位 |
 | ☐ | [2026 ICPC 成都 H · Hidden Order](https://qoj.ac/contest/4607#problem-H) | 至多 2n−3 问，严格大于返回否时还可能相等，按自适应回答验算 |
