@@ -22,7 +22,8 @@ FILES = {'/themes.js': ('themes.js', 'text/javascript'), '/': ('index.html', 'te
 def snapshot():
     if 'prepare' in core:
         core['prepare']()
-    rows = core['load']()
+    readings = {}
+    rows = core['load'](readings=readings)
     try:
         nav = core['navigation'](rows) if 'prepare' in core else core['navigation']()
     except sqlite3.Error:
@@ -34,7 +35,7 @@ def snapshot():
         solution = ed or solutions.get(url, '')
         if url.startswith('https://www.luogu.com.cn/') and rates.get(url, ('',))[0] != 'LG':
             rates.pop(url, None)
-        result.append(dict(mod=mod, section=section, done=mark == '☑', title=title,
+        result.append(dict(mod=mod, section=section, reading=readings.get((mod, section)), done=mark == '☑', title=title,
                            url=url, tip=tip, full=full, contest=contest, star=url in stars,
                            solution=solution + (f'#page={page}' if page and ed else ''),
                            rating=rates.get(url)))

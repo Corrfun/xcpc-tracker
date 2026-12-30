@@ -38,7 +38,7 @@ MODULES = {'数据结构':'数据结构题单', '字符串':'字符串题单', '
            '计算几何':'计算几何题单', '博弈论':'博弈论题单', '贪心':'贪心题单', '枚举优化':'枚举优化题单', 'Ad Hoc':'AdHoc题单'}
 ROW = re.compile(r'^\| ([☐☑]) \| \[(.*?)\]\(([^)]+)\) \| (.*?) \|\r?$',re.M)
 
-def load(folder=ROOT):
+def load(folder=ROOT, readings=None):
     result = []
     for name, stem in MODULES.items():
         text = (folder/(stem+'.md')).read_bytes().decode('utf8')
@@ -49,6 +49,10 @@ def load(folder=ROOT):
             if h:
                 path = path[:len(h[1])-2] + [h[2]]
                 section = ' › '.join(path)
+            elif readings is not None and line.startswith('相关阅读'):
+                link = re.fullmatch(r'相关阅读　\[([^]]+)\]\((https://[^\s()]+)\)', line)
+                if link:
+                    readings[name, section] = link.groups()
             m = ROW.fullmatch(line)
             if m:
                 mark,title,url,tip = m.groups()
@@ -164,12 +168,30 @@ ARC_EDITION = {
     "计算几何题单.md": "d71aa757ae927e2a3a774619462eecbf9d13f58ee20ee8ac4bc0d4a2a7536229",
     "贪心题单.md": "732c74268723f5fb66c8246d5a5bb9329b78fb33aaded9dcc9ab60fa4d70bab7"
 }
-EDITIONS = (PREVIOUS_EDITION, SPLIT_EDITION, TOPIC_EDITION, GRAPH_MATH_EDITION, NUMBER_THEORY_EDITION, ENUM_EDITION, MAP_EDITION, HIERARCHY_EDITION, RECENT_EDITION, ARC_EDITION)
+READING_EDITION = {
+    "数据结构题单.md": "be721f2831954067466724b72ec772f4cb6e029f59366c1b22cac92049ade331",
+    "字符串题单.md": "fcaf7854370ccfa5079d89987aa8417db3d43e30b3b54572de4908a72faabf4c",
+    "数学题单.md": "f0a4ac394fdb46a49175ba5e9195c0b578789ee3519acfa29ca7b6e46388a01b",
+    "动态规划题单.md": "89b699f890cd5b07d15e06ddbcbcbc366850db27d1e21ed2f8d3343a4314bee7",
+    "图论题单.md": "a5b713255369f5b2eb4b39833893d3a2cee0f7c605ee5307732f17aeffbe0229",
+    "计算几何题单.md": "0da41717eda534e40d87ec85d852e021c07d10f2c61c06147d5a5bc2a8461cf2",
+    "博弈论题单.md": "5d686e840e57117843ded76089b51b336178f9dadea3206464fffb152978d00b",
+    "贪心题单.md": "b9e26bd8ebb4736b49364dcea02dd84b86f70231894e4737dd510e450bfe68c2",
+    "枚举优化题单.md": "547e8a320c48e6fd5547e3f9e54c80a801f39e76c6b2381e678fce7efc707d3f",
+    "AdHoc题单.md": "c210dbff480d8d1ea85ddf55c694f8b93d372e3adc948d412623dbe0ce1a81ea"
+}
+REPLACEMENTS = {
+    "https://judge.yosupo.jp/problem/static_range_count_distinct": "https://www.luogu.com.cn/problem/P1972",
+    "https://judge.yosupo.jp/problem/range_kth_smallest": "https://www.luogu.com.cn/problem/P3834",
+    "https://judge.yosupo.jp/problem/persistent_unionfind": "https://www.luogu.com.cn/problem/P3402"
+}
+EDITIONS = (PREVIOUS_EDITION, SPLIT_EDITION, TOPIC_EDITION, GRAPH_MATH_EDITION, NUMBER_THEORY_EDITION, ENUM_EDITION, MAP_EDITION, HIERARCHY_EDITION, RECENT_EDITION, ARC_EDITION, READING_EDITION)
 
 def upgrade_lists():
     # 跨专题移动题目时，在替换任何文件前收集全部打卡。
     done = {m[3] for stem in MODULES.values() if (ROOT / (stem + '.md')).exists()
             for m in ROW.finditer((ROOT / (stem + '.md')).read_text('utf8')) if m[1] == '☑'}
+    done.update(new for old,new in REPLACEMENTS.items() if old in done)
     for filename in set().union(*EDITIONS):
         path = ROOT / filename
         if not path.is_file():
@@ -232,7 +254,15 @@ def review(folder=ROOT):
     items=json.loads(path.read_text('utf8'))
     if not isinstance(items,list) or any(not isinstance(s,str) for s in items):
         raise ValueError('复做.json 格式不正确，未覆盖。')
-    return set(items)
+    stars = set(items)
+    if stars.intersection(REPLACEMENTS):
+        active = {r[4] for r in load(folder)}
+        for old, new in REPLACEMENTS.items():
+            if old in stars and old not in active and new in active:
+                stars.remove(old)
+                stars.add(new)
+    return stars
+
 
 def star(url,expected,folder=ROOT):
     path=folder/'复做.json'

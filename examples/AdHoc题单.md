@@ -24,6 +24,7 @@
 | 完成 | 题目 | 主要训练点 |
 | :---: | --- | --- |
 | ☐ | [CF2278E Swap and Negate](https://codeforces.com/problemset/problem/2278/E) | 按下标奇偶给数组交替变号，把交换并取反还原成普通相邻交换，再分配正负号位置 |
+| ☐ | [ARC189B Minimize Sum](https://atcoder.jp/contests/arc189/tasks/arc189_b) | 把坐标换成相邻间距，翻折只交换相隔两位的间距，奇偶两组分别排序 |
 | ☐ | [CF2252D Array Replacement](https://codeforces.com/problemset/problem/2252/D) | 修改一个数等价于交换两侧差分，只有同奇偶差分能换，在每个连续同奇偶段内排序 |
 | ☐ | [ARC216A Reversi 3](https://atcoder.jp/contests/arc216/tasks/arc216_a) | 先取相邻异或，再翻转偶数位，把操作变成交换相邻的 01，检查首位并按顺序配对所有 1 |
 | ☐ | [ARC203B Swap If Equal Sum](https://atcoder.jp/contests/arc203/tasks/arc203_b) | 交换等和区间保持总和，找能将两个串化到同一标准形的局部交换，单独检查 1 不足两个的情形 |
@@ -42,7 +43,7 @@
 
 先把一步操作写成对差分、排列或配对关系的影响。
 
-## 03 把最优值改成判定
+## 03 二分答案
 
 假设答案已经给出，重新描述每个元素能带来的贡献。特别留意严格过半和恰好一半的区别。
 
@@ -53,13 +54,15 @@
 | ☐ | [CF1843E Tracking Segments](https://codeforces.com/problemset/problem/1843/E) | 二分操作次数，每个区间只检查被点亮的位置是否过半 |
 | ☐ | [2026 ICPC 成都 K · Keep Your Distance](https://qoj.ac/contest/4607#problem-K) | 下一步只要求离得足够远，前一层的可行坐标需要保留哪些极值 |
 
-## 04 构造满足限制的方案
+## 04 构造题
 
 先找必须保留的部分和可以自由调整的部分，构造完再核对边界和操作次数。
 
 ### 先安排骨架，再补剩余位置
 
 找出限制最多的点或最难安放的数，先让其余位置服从同一种规则，再处理少量例外。
+
+相关阅读　[构造题方法总汇](https://www.luogu.com.cn/article/o9mj50m1)
 
 | 完成 | 题目 | 主要训练点 |
 | :---: | --- | --- |
@@ -153,6 +156,7 @@
 | :---: | --- | --- |
 | ☐ | [CF1556D Take a Guess](https://codeforces.com/problemset/problem/1556/D) | 最多 2n 问，用 AND 与 OR 求两数和，前三个位置联立 |
 | ☐ | [ABC313D Odd or Even](https://atcoder.jp/contests/abc313/tasks/abc313_d) | 最多 N 问，每次恰选奇数 K 个位置，先求相对关系再定绝对值 |
+| ☐ | [ARC192C Range Sums 2](https://atcoder.jp/contests/arc192/tasks/arc192_c) | 固定一点问一圈，区间和最大的一端必在边界。换到该端重问，用前缀差还原权值 |
 | ☐ | [2025 ICPC 武汉 H · Restore the Array](https://qoj.ac/contest/2609#problem-H) | 至多 2n−2 问，把最大异或返回值还原成叶子，安排未知分支的探索顺序 |
 
 ### 每次询问排除一批候选

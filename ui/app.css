@@ -191,3 +191,7 @@ nav .subtopic{height:auto;min-height:32px;text-align:left;white-space:normal;pad
 nav .subtopic small{font-size:11px;white-space:nowrap}
 nav .subtopic span{overflow-wrap:anywhere}
 nav .subtopics .subtopics{margin-left:6px}
+
+.reading{display:block;padding:7px 20px;background:var(--soft);font-size:13px;color:var(--accent);text-decoration:none}
+.reading:hover{text-decoration:underline}
+.blind .reading{display:none}

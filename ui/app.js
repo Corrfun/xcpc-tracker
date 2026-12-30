@@ -203,6 +203,10 @@ function render(top=false){
       const number=pieces[start]?.match(/^\d+/)?.[0]||String([...indices.get(mod)].indexOf(chapterOf(section))+1).padStart(2,'0');
       html+='<button class="group" data-fold="'+esc(key)+'" aria-expanded="'+!folded+'">'+icon(folded?'right':'down')+'<span class="seq">'+number+'</span>'+
         esc((view===mod?'':modules[mod][0]+' · ')+(title||'未分组'))+'<small>'+group.filter(r=>r.done).length+' / '+group.length+'</small></button>';
+      const reading=group[0].reading;
+      if(!folded && reading && reading[1].startsWith('https://')){
+        html+='<a class="reading" href="'+esc(reading[1])+'" target="_blank" rel="noopener noreferrer">相关阅读　'+esc(reading[0])+' ↗</a>';
+      }
       if(!folded)html+=group.map(row).join('');
     }
   }
