@@ -17,7 +17,11 @@
 | ☐ | [CF1644D Cross Coloring](https://codeforces.com/problemset/problem/1644/D) | 倒序看每次染色，判断是否至少留下一个可见格子 |
 | ☐ | [CF1638D Big Brush](https://codeforces.com/problemset/problem/1638/D) | 倒着擦除同色方块，只重新检查与它相交的方块 |
 
-## 把操作改写成相邻交换
+## 02 操作不变量
+
+先把一步操作写成对差分、排列或配对关系的影响。
+
+### 把操作改写成相邻交换
 
 原数组上的操作同时改了多个值，试着换成差分、相邻异或或交替变号。化为交换后，再看哪些元素能互相越过。
 
@@ -29,7 +33,7 @@
 | ☐ | [ARC216A Reversi 3](https://atcoder.jp/contests/arc216/tasks/arc216_a) | 先取相邻异或，再翻转偶数位，把操作变成交换相邻的 01，检查首位并按顺序配对所有 1 |
 | ☐ | [ARC203B Swap If Equal Sum](https://atcoder.jp/contests/arc203/tasks/arc203_b) | 交换等和区间保持总和，找能将两个串化到同一标准形的局部交换，单独检查 1 不足两个的情形 |
 
-## 交换后仍然绑定的关系
+### 交换后仍然绑定的关系
 
 一次操作会同时移动哪些对象？先找始终不能拆开的组，再看组内方向和整个排列的奇偶性。
 
@@ -39,9 +43,9 @@
 | ☐ | [CF1983D Swap Dilemma](https://codeforces.com/problemset/problem/1983/D) | 两个排列同步交换，比较置换奇偶性 |
 | ☐ | [ABC296F Simultaneous Swap](https://atcoder.jp/contests/abc296/tasks/abc296_f) | 两边的交换共用一个下标，试着让一边复原而另一边完成三循环，再考虑重复元素对奇偶性的影响 |
 
-## 02 操作不变量
+### 操作前后不变的计数
 
-先把一步操作写成对差分、排列或配对关系的影响。
+先找两类元素的数量或数量差，再检查能否继续操作，判断哪些终态可达。
 
 | 完成 | 题目 | 主要训练点 |
 | :---: | --- | --- |
