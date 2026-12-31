@@ -6678,5 +6678,22 @@
   "https://qoj.ac/contest/1093#problem-B": ["估", null, 3, "新增"],
   "https://qoj.ac/contest/5584#problem-L": ["估", null, 3, "新增"],
   "https://qoj.ac/contest/1873#problem-K": ["估", null, 4, "新增"],
-  "https://qoj.ac/contest/2693#problem-B": ["估", null, 4, "新增"]
+  "https://qoj.ac/contest/2693#problem-B": ["估", null, 4, "新增"],
+  "https://atcoder.jp/contests/abc404/tasks/abc404_g": ["AT", 1894, 4, "新增"],
+  "https://atcoder.jp/contests/abc394/tasks/abc394_g": ["AT", 2031, 4, "新增"],
+  "https://atcoder.jp/contests/abc399/tasks/abc399_e": ["AT", 2045, 4, "新增"],
+  "https://codeforces.com/problemset/problem/2043/E": ["CF", 2300, 4, "新增"],
+  "https://codeforces.com/problemset/problem/2063/E": ["CF", 2300, 4, "新增"],
+  "https://atcoder.jp/contests/abc397/tasks/abc397_e": ["AT", 1484, 3, "新增"],
+  "https://atcoder.jp/contests/abc401/tasks/abc401_f": ["AT", 1666, 3, "新增"],
+  "https://atcoder.jp/contests/abc401/tasks/abc401_g": ["AT", 2022, 4, "新增"],
+  "https://atcoder.jp/contests/abc403/tasks/abc403_f": ["AT", 1733, 3, "新增"],
+  "https://atcoder.jp/contests/abc404/tasks/abc404_f": ["AT", 2162, 4, "新增"],
+  "https://codeforces.com/problemset/problem/2051/G": ["CF", 2100, 4, "新增"],
+  "https://atcoder.jp/contests/abc392/tasks/abc392_g": ["AT", 1817, 4, "新增"],
+  "https://codeforces.com/problemset/problem/2056/D": ["CF", 2200, 4, "新增"],
+  "https://codeforces.com/problemset/problem/2060/F": ["CF", 2200, 4, "新增"],
+  "https://codeforces.com/problemset/problem/2057/D": ["CF", 2000, 3, "新增"],
+  "https://codeforces.com/problemset/problem/2065/H": ["CF", 2200, 4, "新增"],
+  "https://codeforces.com/problemset/problem/2042/C": ["CF", 1800, 3, "新增"]
 }

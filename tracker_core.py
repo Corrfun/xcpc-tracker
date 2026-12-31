@@ -206,12 +206,19 @@ NEXT_EDITION = {
     "动态规划题单.md": "a083fdd45bc73e5e69acf20e66620abd296bc30316a114c2831f1c5c3a17ebc7",
     "计算几何题单.md": "a924106212cd3c197b611e0503a7bcbc19da78e5f136b262f6e63302b174b819"
 }
+CF_AT_EDITION = {
+    "图论题单.md": "763ad8610510efee7a113e454ca3b8947bad729e57b656aa1aeea733604ca61b",
+    "动态规划题单.md": "01d82269b791eac5972e9d54d0d1e22382c5ef61c459eb3e14647385aee7c680",
+    "数学题单.md": "60d595c9de629b85fe7cc168de55749e547e7e1e99ae29749e0ee62ed911ae1f",
+    "数据结构题单.md": "e67ed35518ddd940dfb8565a2269c1d484f3bb5c5e5b8de2ea8433af02e46f21",
+    "贪心题单.md": "193ac026b7dd5824bfa2cedf5658e4f169e276116c8b091f12325f8343c355ea"
+}
 REPLACEMENTS = {
     "https://judge.yosupo.jp/problem/static_range_count_distinct": "https://www.luogu.com.cn/problem/P1972",
     "https://judge.yosupo.jp/problem/range_kth_smallest": "https://www.luogu.com.cn/problem/P3834",
     "https://judge.yosupo.jp/problem/persistent_unionfind": "https://www.luogu.com.cn/problem/P3402"
 }
-EDITIONS = (PREVIOUS_EDITION, SPLIT_EDITION, TOPIC_EDITION, GRAPH_MATH_EDITION, NUMBER_THEORY_EDITION, ENUM_EDITION, MAP_EDITION, HIERARCHY_EDITION, RECENT_EDITION, ARC_EDITION, READING_EDITION, TREE_EDITION, TREE_DP_EDITION, NUMBERED_EDITION, RATED_EDITION, NEXT_EDITION)
+EDITIONS = (PREVIOUS_EDITION, SPLIT_EDITION, TOPIC_EDITION, GRAPH_MATH_EDITION, NUMBER_THEORY_EDITION, ENUM_EDITION, MAP_EDITION, HIERARCHY_EDITION, RECENT_EDITION, ARC_EDITION, READING_EDITION, TREE_EDITION, TREE_DP_EDITION, NUMBERED_EDITION, RATED_EDITION, NEXT_EDITION, CF_AT_EDITION)
 
 def upgrade_lists():
     # 跨专题移动题目时，在替换任何文件前收集全部打卡。
