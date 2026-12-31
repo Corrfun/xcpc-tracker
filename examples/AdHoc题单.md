@@ -153,6 +153,7 @@
 | ☐ | [2026 ICPC 西安 J · Journey](https://qoj.ac/contest/4593#problem-J) | 首字符匹配相邻或末尾，连边后把剩下的两个单次出现值合并，保持每个值出现两次 |
 | ☐ | [CF1304D Shortest and Longest LIS](https://codeforces.com/problemset/problem/1304/D) | 按连续不等号分段，固定一段极值后让剩余位置仍能用连续值域构造 |
 | ☐ | [AGC080B Equally Binary Tree](https://atcoder.jp/contests/agc080/tasks/agc080_b) | 复制一棵较小的树并整体平移权值，再交换两棵树上半部分对应的层。按高度奇偶处理根的权值，使每条根叶路径的增量尽量一致 |
+| ☐ | [AGC031C Differ by 1 Bit](https://atcoder.jp/contests/agc031/tasks/agc031_c) | 每次翻一位都会改变一的个数的奇偶性。选起终点不同的一位把超立方体分成两半，构造一对相邻的过渡点递归拼接 |
 
 ## 07 交互题
 
