@@ -223,3 +223,40 @@ nav .subtopics .subtopics{margin-left:6px}
 #editor [role=alert]:empty,#editNote:empty{display:none}
 #editor .actions{margin:2px 0 0;justify-content:flex-end}
 @media(max-width:530px){#manage button,.addHere{padding:0 5px;font-size:12px}#editor fieldset small{display:none}dialog{padding:17px}}
+
+.score-gray{--tone:#667285}.score-brown{--tone:#965323}.score-green{--tone:#07835b}
+.score-cyan{--tone:#008598}.score-blue{--tone:#3062d6}.score-yellow{--tone:#987500}
+.score-purple{--tone:#9547c7}.score-orange{--tone:#bd6004}.score-red{--tone:#cf354b}
+.dark .score-gray{--tone:#b7c3d8}.dark .score-brown{--tone:#dfa478}.dark .score-green{--tone:#4bd69b}
+.dark .score-cyan{--tone:#45d1e6}.dark .score-blue{--tone:#8ab2ff}.dark .score-yellow{--tone:#ffda68}
+.dark .score-purple{--tone:#ca94fa}.dark .score-orange{--tone:#ffb453}.dark .score-red{--tone:#ff8696}
+#level:has(option:checked:is([value^="AT"],[value^="CF"])){width:144px}
+#difficultyInput:empty{display:none}
+.rowTools{display:flex;align-items:center}
+.rowTools button{width:30px}
+.grip{opacity:.76}.remove{opacity:.58}
+.grip{cursor:grab;touch-action:none}
+.grip svg{width:18px;stroke-width:2.5}
+.remove svg{width:15px}
+.row:hover .rowTools button,.rowTools button:focus-visible{opacity:1}
+.remove:hover,.outline.removeText{color:#d53e54}
+.danger,.danger:hover{background:#c83449;color:#fff}
+#undoDelete{margin-left:12px;color:#b7d3ff;background:#ffffff12;height:28px}
+body.dragging,body.dragging *{cursor:grabbing!important;user-select:none}
+.moving{background:var(--pale);opacity:.6}
+.dropBefore{box-shadow:inset 0 3px var(--accent)}
+.dropAfter{box-shadow:inset 0 -3px var(--accent)}
+@media(max-width:1050px){
+  body:not(.blind) #table{--grid:62px minmax(0,1fr) 112px minmax(0,1fr) 62px}
+}
+@media(max-width:920px){
+  body:not(.blind) #table{--grid:58px minmax(0,1fr) 100px 58px}
+  .rowTools button{width:27px}
+  .grid>:nth-child(4){display:none}
+}
+@media(max-width:480px){
+  body:not(.blind) #table{--grid:52px minmax(0,1fr) 78px 52px}
+  .rowTools button{width:25px}
+  .badge{max-width:76px;white-space:normal}
+  .title{padding-right:5px}
+}

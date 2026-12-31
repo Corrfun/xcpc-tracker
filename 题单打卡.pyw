@@ -35,17 +35,20 @@ def snapshot(directory=None):
         result.append(dict(mod=mod, section=section, reading=readings.get((mod, section)), done=mark == '☑', title=title,
                            url=url, tip=tip, full=full, contest=contest, star=url in stars,
                            solution=solution + (f'#page={page}' if page and ed else ''),
-                           level=levels.get(url, editor.difficulty(rates.get(url))), rating=rates.get(url)))
+                           level=editor.difficulty(url, rates, levels), rating=rates.get(url)))
     return result
 
 
 def action(data):
     op = data['op']
-    if op in ('load', 'section', 'add', 'edit'):
-        if op != 'load':
-            editor.update(data)
+    if op in ('load', 'section', 'add', 'edit', 'move', 'delete', 'undo'):
+        token = None
+        if op == 'undo':
+            editor.undo(data['token'])
+        elif op != 'load':
+            token = editor.update(data)
         directory = {}
-        return dict(rows=snapshot(directory), directory=directory)
+        return dict(rows=snapshot(directory), directory=directory, undo=token)
     url = data['url']
     if op == 'open':
         row = next((r for r in snapshot() if r['url'] == url), None)
