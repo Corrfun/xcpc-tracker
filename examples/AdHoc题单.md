@@ -85,6 +85,7 @@
 | ☐ | [2025 ICPC 成都 A · A Lot of Paintings](https://qoj.ac/contest/2567#problem-A) | 把四舍五入反推成半开区间，选公共分母后分配剩余量 |
 | ☐ | [2025 CCPC 济南 K · Card Game](https://qoj.ac/contest/2693#problem-K) | 找第一张牌不可避免的失分，再安排后手出牌达到下界 |
 | ☐ | [2025 ICPC 沈阳 F · The Bond Beyond Time](https://qoj.ac/contest/2641#problem-F) | 不相邻时让两点都成为汇点。相邻时把两人引向同一个无弦环，沿环固定方向，检查入口处是否可能走岔 |
+| ☐ | [CF2071C Trapmigiano Reggiano](https://codeforces.com/problemset/problem/2071/C) | 以陷阱为根，按深度从大到小安排奶酪。证明每处理完一层，老鼠的深度都不会超过这一层 |
 
 ### 按位构造，避免互相干扰
 
@@ -122,6 +123,7 @@
 | ☐ | [2026 ICPC 沈阳 H · Perfect Puzzle](https://qoj.ac/contest/4926#problem-H) | 让一部分颜色的落点被强制确定，再检查剩余区域的凸性和唯一性 |
 | ☐ | [ABC326D ABC Puzzle](https://atcoder.jp/contests/abc326/tasks/abc326_d) | 先枚举满足行首约束的行，再按列首和重复字符剪枝 |
 | ☐ | [2025 ICPC 武汉 C · Not Aqre](https://qoj.ac/contest/2609#problem-C) | 小宽度单独构造，检查重复块拼接后每种颜色仍然八连通 |
+| ☐ | [CF2092D Mishkin Energizer](https://codeforces.com/problemset/problem/2092/D) | 优先补次数最少的字母。找不到允许插入它的相邻对时，先插另一个字母创造缺口，再检查两步后最多和最少次数的差 |
 
 ## 06 归纳构造
 
@@ -162,6 +164,7 @@
 | ☐ | [CF2287A2 Yukari Yakumo and the Boundary Stones (Hard Version)](https://codeforces.com/problemset/problem/2287/A2) | 一次询问要区分 n+1 种初态，设计重复指令块，让最优前缀停在哪一块对应初始强度为二的石头数 |
 | ☐ | [CF1167B Lost Numbers](https://codeforces.com/problemset/problem/1167/B) | 最多 4 问，枚举排列并用已知乘积排除候选 |
 | ☐ | [CF1665D GCD Guess](https://codeforces.com/problemset/problem/1665/D) | 30 问，从低位向上构造两个偏移量，让 gcd 暴露下一位 |
+| ☐ | [CF2077B Finding OR Sum](https://codeforces.com/problemset/problem/2077/B) | 两次询问分别把奇数位和偶数位置一。减去已知贡献后，每个保留位和旁边的进位合起来记录这一位有几个一 |
 
 ### 用重叠询问消去未知量
 
