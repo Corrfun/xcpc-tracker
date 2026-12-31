@@ -17,6 +17,7 @@
 | ☐ | [CF1644D Cross Coloring](https://codeforces.com/problemset/problem/1644/D) | 倒序看每次染色，判断是否至少留下一个可见格子 |
 | ☐ | [CF1638D Big Brush](https://codeforces.com/problemset/problem/1638/D) | 倒着擦除同色方块，只重新检查与它相交的方块 |
 | ☐ | [2024 CCPC 郑州 C · Middle Point](https://qoj.ac/contest/1873#problem-C) | 先把非零边长对应的坐标比例约分，用分母确定至少要平分几次，再从目标点倒推，每次把坐标翻倍并减去一个角点 |
+| ☐ | [CF1819B The Butcher](https://codeforces.com/problemset/problem/1819/B) | 总面积和最长边给出候选外框。倒着找占满当前整行或整列的矩形，剥去它后用剩余长宽继续验证 |
 
 ## 02 操作不变量
 
@@ -108,6 +109,7 @@
 | ☐ | [CF1854A1 Dual (Easy Version)](https://codeforces.com/problemset/problem/1854/A1) | 先统一符号，再决定从哪一端做累加 |
 | ☐ | [CF1854A2 Dual (Hard Version)](https://codeforces.com/problemset/problem/1854/A2) | 分别核算两种统一符号方案的操作数，卡住更紧的上限 |
 | ☐ | [ARC218C Amidakuji](https://atcoder.jp/contests/arc218/tasks/arc218_c) | 交互先给出循环移位和交换前两项，用它们模拟冒泡排序，再对逆排列操作以生成目标排列 |
+| ☐ | [CF2158D Palindrome Flipping](https://codeforces.com/problemset/problem/2158/D) | 利用翻转回文段可以撤销，把起点和终点都变成全零串。先找两个相邻相同字符，再通过翻转整段让同色块向两侧扩张 |
 
 ## 05 局部拼接构造
 
