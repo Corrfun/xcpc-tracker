@@ -55,6 +55,7 @@
 | ☐ | [2024 ICPC 南京 B · Birthday Gift](https://qoj.ac/contest/1828#problem-B) | 偶数位取反，把删两个相同字符变成各删一个 0 和 1。每次删两位，后缀下标奇偶性不变 |
 | ☐ | [2025 ICPC 武汉 E · Magic Trick](https://qoj.ac/contest/2609#problem-E) | 把一对差 1 的数当作可平移的跳板，让其他数每次移动 2。检查起点和终点是否都有跳板，单独处理零次操作 |
 | ☐ | [2025 ICPC 沈阳 K · Relay Jump](https://qoj.ac/contest/2641#problem-K) | 一次跳跃使坐标总和的变化恰为激活点坐标变化的两倍。用初末状态的向量等式直接求最后一只青蛙 |
+| ☐ | [AGC074B Swap if Equal Length and Sum](https://atcoder.jp/contests/agc074/tasks/agc074_b) | 交换等长等和的两段会保留一的总数和逆序对数。跟踪较少的那种字符，构造每次至少多对齐一个位置的交换 |
 
 ## 03 二分答案
 
@@ -90,6 +91,8 @@
 | ☐ | [CF2071C Trapmigiano Reggiano](https://codeforces.com/problemset/problem/2071/C) | 以陷阱为根，按深度从大到小安排奶酪。证明每处理完一层，老鼠的深度都不会超过这一层 |
 | ☐ | [AGC055A ABC Identity](https://atcoder.jp/contests/agc055/tasks/agc055_a) | 把原串等分成三段，每段各取一个字符凑成三种不同字母。把顺序相同的三元组归到同一条子序列，只会用到六种排列 |
 | ☐ | [AGC066A Adjacent Difference](https://atcoder.jp/contests/agc066/tasks/agc066_a) | 棋盘染色后让两色格子分别靠近两种余数，模数取距离下限的两倍。交换两种余数后每格的两次代价和固定，取较省的一种 |
+| ☐ | [AGC070A Multiples in the String](https://atcoder.jp/contests/agc070/tasks/agc070_a) | 找一个单位分数，让长除法的余数遍历所有非零余数。把循环节首尾相接，利用不同倍数对应循环移位，一次容纳所有需要的数字串 |
+| ☐ | [AGC075A Divide Grid](https://atcoder.jp/contests/agc075/tasks/agc075_a) | 用副对角线把网格分成两个对称三角形，分别填零和一。对角线交替填色，再用二项式系数的奇偶项和比较两边新增的路径数 |
 
 ### 按位构造，避免互相干扰
 
@@ -102,6 +105,7 @@
 | ☐ | [ARC231B Three Mex](https://atcoder.jp/contests/arc231/tasks/arc231_b) | 先放入两个 mex 强制存在的数，检查是否已异或出禁值，再用同一个新高位补齐缺少的结果 |
 | ☐ | [CF1630A And Matching](https://codeforces.com/problemset/problem/1630/A) | 利用互补数配对清空按位与，只改少数几对补出目标 |
 | ☐ | [2024 CCPC 哈尔滨 A · Build a Computer](https://qoj.ac/contest/1817#problem-A) | 沿区间两端的二进制前缀分叉。一旦剩余位可以任填，就让相同剩余长度的路径共用一段子图 |
+| ☐ | [AGC081B Simultaneous Reflection](https://atcoder.jp/contests/agc081/tasks/agc081_b) | 把多次反射写成初始坐标带符号再加两倍的交错和。所有对象共用一串反射中心，各自按二进制里连续的一选择参与哪些轮次 |
 
 ### 把操作次数压到上限内
 
@@ -114,6 +118,8 @@
 | ☐ | [ARC218C Amidakuji](https://atcoder.jp/contests/arc218/tasks/arc218_c) | 交互先给出循环移位和交换前两项，用它们模拟冒泡排序，再对逆排列操作以生成目标排列 |
 | ☐ | [CF2158D Palindrome Flipping](https://codeforces.com/problemset/problem/2158/D) | 利用翻转回文段可以撤销，把起点和终点都变成全零串。先找两个相邻相同字符，再通过翻转整段让同色块向两侧扩张 |
 | ☐ | [AGC058A Make it Zigzag](https://atcoder.jp/contests/agc058/tasks/agc058_a) | 盯住最左边不满足要求的相邻对。再往右看一个元素，决定交换哪一对，保证每次至少推进两个位置 |
+| ☐ | [AGC076B Split and Reverse](https://atcoder.jp/contests/agc076/tasks/agc076_b) | 先用最左的零和最右的一限制两组如何划分，判定一次能否排好。若不行，先整理出能用一次操作收尾的局面 |
+| ☐ | [AGC077A Reverse A…B](https://atcoder.jp/contests/agc077/tasks/agc077_a) | 合法翻转使正串字典序变大、反串字典序变小。用这两个方向的首个不同位置确定两端限制，再构造满足次数上限的翻转序列 |
 
 ## 05 局部拼接构造
 
