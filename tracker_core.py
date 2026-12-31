@@ -175,12 +175,23 @@ TREE_DP_EDITION = {
     "数学题单.md": "53408bdaaf888c4e93071719e9f8ec530ecd8254569b700e7919244be63f7c54",
     "数据结构题单.md": "3d1e635f0bc303bc5f5eceed73715918fd0b2e087a079e8e88f8033c76bfe6f8"
 }
+NUMBERED_EDITION = {
+    "数据结构题单.md": "ed938d22deae060d9c7de67e025879156d0536eb4b1d3787720eef7fdaa8929a",
+    "字符串题单.md": "59157432f35d5652834259bdad0890788378e99c7e70d8ae16d9c6df3582ec4e",
+    "图论题单.md": "3b514f7ce4eecf95aab00db984d2ef29755b256e38fc76fbde4146338a407560",
+    "动态规划题单.md": "01d7462222e6c28ec5d3fa2fa2c34469062e97a927e1eb8e0c65d117081dce23",
+    "数学题单.md": "15af6f7530f65ed7c676fb6787548aef8d2bed957cc8cecdd2f3b95b77fa7eec",
+    "计算几何题单.md": "d5f775f79605d8f2fface579701df664eeddc2707c0f54ebf9732f43b66e3e19",
+    "贪心题单.md": "6d28156cbe07ee9d31e4982ec8746a9cc27da5390ba07ce6cc34c43b4b7bd556",
+    "枚举优化题单.md": "d8074b7c84e35e6b1853de124aa1ec9ffe2517581bf3a1336dd155e02845e263",
+    "AdHoc题单.md": "1d393fc0712fd4e0f586552ba4ca2aa8a0aafdd5a27f9aacab56410a2bed4411"
+}
 REPLACEMENTS = {
     "https://judge.yosupo.jp/problem/static_range_count_distinct": "https://www.luogu.com.cn/problem/P1972",
     "https://judge.yosupo.jp/problem/range_kth_smallest": "https://www.luogu.com.cn/problem/P3834",
     "https://judge.yosupo.jp/problem/persistent_unionfind": "https://www.luogu.com.cn/problem/P3402"
 }
-EDITIONS = (PREVIOUS_EDITION, SPLIT_EDITION, TOPIC_EDITION, GRAPH_MATH_EDITION, NUMBER_THEORY_EDITION, ENUM_EDITION, MAP_EDITION, HIERARCHY_EDITION, RECENT_EDITION, ARC_EDITION, READING_EDITION, TREE_EDITION, TREE_DP_EDITION)
+EDITIONS = (PREVIOUS_EDITION, SPLIT_EDITION, TOPIC_EDITION, GRAPH_MATH_EDITION, NUMBER_THEORY_EDITION, ENUM_EDITION, MAP_EDITION, HIERARCHY_EDITION, RECENT_EDITION, ARC_EDITION, READING_EDITION, TREE_EDITION, TREE_DP_EDITION, NUMBERED_EDITION)
 
 def upgrade_lists():
     # 跨专题移动题目时，在替换任何文件前收集全部打卡。

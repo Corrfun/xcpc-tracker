@@ -51,6 +51,7 @@
 | :---: | --- | --- |
 | ☐ | [2024 ICPC 南京 B · Birthday Gift](https://qoj.ac/contest/1828#problem-B) | 偶数位取反，把删两个相同字符变成各删一个 0 和 1。每次删两位，后缀下标奇偶性不变 |
 | ☐ | [2025 ICPC 武汉 E · Magic Trick](https://qoj.ac/contest/2609#problem-E) | 把一对差 1 的数当作可平移的跳板，让其他数每次移动 2。检查起点和终点是否都有跳板，单独处理零次操作 |
+| ☐ | [2025 ICPC 沈阳 K · Relay Jump](https://qoj.ac/contest/2641#problem-K) | 一次跳跃使坐标总和的变化恰为激活点坐标变化的两倍。用初末状态的向量等式直接求最后一只青蛙 |
 
 ## 03 二分答案
 
@@ -81,6 +82,7 @@
 | ☐ | [2025 ICPC 南京 C · Distributing Candies](https://qoj.ac/contest/2581#problem-C) | 小于 n 的正因子有多大，两项之和要达到 n 时还有多少选择 |
 | ☐ | [2025 ICPC 成都 A · A Lot of Paintings](https://qoj.ac/contest/2567#problem-A) | 把四舍五入反推成半开区间，选公共分母后分配剩余量 |
 | ☐ | [2025 CCPC 济南 K · Card Game](https://qoj.ac/contest/2693#problem-K) | 找第一张牌不可避免的失分，再安排后手出牌达到下界 |
+| ☐ | [2025 ICPC 沈阳 F · The Bond Beyond Time](https://qoj.ac/contest/2641#problem-F) | 不相邻时让两点都成为汇点。相邻时把两人引向同一个无弦环，沿环固定方向，检查入口处是否可能走岔 |
 
 ### 按位构造，避免互相干扰
 
@@ -145,6 +147,7 @@
 | ☐ | [CF1934C Find a Mine](https://codeforces.com/problemset/problem/1934/C) | 至多 4 问，先利用角点到地雷的曼哈顿距离，再验证候选交点 |
 | ☐ | [2024 ICPC 南京 G · Binary Tree](https://qoj.ac/contest/1828#problem-G) | 至多 ⌊log₂ n⌋ 问，比距离时要让相等分支也不超过一半 |
 | ☐ | [2024 ICPC 杭州 I · Identify Chord](https://qoj.ac/contest/1893#problem-I) | 最多 40 问，先找一段被弦缩短的路径，再定位两个端点 |
+| ☐ | [2026 CCPC 荆州 G · Gentleman’s Agreement](https://qoj.ac/contest/5584#problem-G) | 先用比较决策树限制最多能猜中的数，再随机平移环形候选区间，让每个数入选概率相同。按数值顺序找中位候选 |
 
 ### 用回答编码未知量
 
