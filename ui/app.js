@@ -34,7 +34,8 @@ const modules = {
   贪心:['贪心','greedy','Greedy'], 枚举优化:['枚举优化','prune','Enumeration'], 'Ad Hoc':['Ad Hoc','idea','Ad Hoc']
 };
 const luogu=['暂无评定','入门','普及-','普及','普及+/提高-','提高','提高+/省选-','省选/NOI-','NOI/NOI+/CTS'];
-const levels=['','巩固','主练','进阶','挑战','未分级'];
+const levels=['简单','普通','困难'];
+let directory={};
 let data=[], view='all', inTopic=false, section=null, tab=0, blind=false, current=null, visible=[], order=[], locked=false, scale=15;
 const historySet=new Set(), folds=new Set();
 let toastTimer, drawMode=false, revealed=false;
@@ -55,11 +56,10 @@ function source(url){
   try{return ({'codeforces.com':'Codeforces','atcoder.jp':'AtCoder','www.luogu.com.cn':'洛谷','qoj.ac':'QOJ','cses.fi':'CSES'})[new URL(url).hostname]||'其他'}catch{return '其他'}
 }
 function badge(r){
-  const [src,score,lv]=r.rating||['',null,5];
-  if(src==='LG' && luogu[score])return '<span class="badge lg'+Number(score)+'" title="洛谷难度">'+luogu[score]+'</span>';
-  if(r.src==='洛谷')return '<span class="badge lv5">未获取</span>';
-  const label=src==='估'?'估':score??'';
-  return '<span class="badge lv'+lv+'" title="'+esc(src==='AT'?'AtCoder Problems 估值':src==='估'?'人工估档':src)+'">'+esc(label)+(label!==''?' · ':'')+levels[lv]+'</span>';
+  const [src,score]=r.rating||[];
+  const info=src==='LG'?luogu[score]:src==='CF'?'CF '+score:src==='AT'?'AtCoder Problems '+score:'';
+  const tone=({'简单':1,'普通':2,'困难':4})[r.level]||5;
+  return '<span class="badge lv'+tone+'" title="'+esc(info||'训练难度')+'">'+esc(r.level||'未分级')+'</span>';
 }
 function logo(r){
   const [key,abbr]=({Codeforces:['cf','<i></i><i></i><i></i>'],AtCoder:['at','At'],洛谷:['lg','洛'],QOJ:['oj','Q'],本地:['oj','XC'],CSES:['cs','CS']})[r.src]||['','OJ'];
@@ -80,17 +80,20 @@ const sep=' › ';
 function topicTree(key){
   const node=(name,path)=>({name,path,children:new Map(),rows:[]});
   const root=node('',null);
-  for(const row of subset(key)){
+  function branch(path){
     let n=root;
-    n.rows.push(row);
-    for(const name of row.section.split(sep).filter(Boolean)){
+    const nodes=[root];
+    for(const name of path.split(sep).filter(Boolean)){
       if(!n.children.has(name)){
         n.children.set(name,node(name,n.path?n.path+sep+name:name));
       }
       n=n.children.get(name);
-      n.rows.push(row);
+      nodes.push(n);
     }
+    return nodes;
   }
+  for(const path of directory[key]||[])branch(path);
+  for(const row of subset(key))for(const n of branch(row.section))n.rows.push(row);
   return root;
 }
 function trail(root,path){
@@ -153,9 +156,7 @@ function matches(){
   const base=subset(view).filter(r=>{
     if(section!==null && r.section!==section && !r.section.startsWith(section+sep))return false;
     if(src==='XCPC' ? !isXCPC(r) : src!=='全部来源' && r.src!==src)return false;
-    if(lv.startsWith('LG')){
-      if(r.rating?.[0]!=='LG'||Number(lv.slice(2))!==r.rating[1])return false;
-    }else if(lv!=='全部难度' && levels[r.rating?.[2]||5]!==lv)return false;
+    if(lv!=='全部难度' && (r.level||'未分级')!==lv)return false;
     const text=[r.title,r.full,r.url,...(blind?[]:[r.mod,r.section,r.tip])].join(' ').toLowerCase();
     return terms.every(q=>q==='新增'?r.rating?.includes('新增'):text.includes(q));
   });
@@ -179,6 +180,11 @@ function row(r){
 function render(top=false){
   summary();
   visible=matches();
+  const manage=$('manage');
+  manage.hidden=blind||!inTopic;
+  manage.innerHTML=manage.hidden?'':'<span>'+esc(section||'全部小节')+'</span>'+
+    '<button id="newSection">＋ 添加小节</button>'+
+    (section&&data.some(r=>r.mod===view&&r.section===section)&&!visible.length?'<button id="newQuestion" class="outline">＋ 添加题目</button>':'');
   document.body.classList.toggle('blind',blind);
   $('blind').setAttribute('aria-pressed',String(blind));
   let html='';
@@ -201,14 +207,18 @@ function render(top=false){
       const start=pieces.findIndex(x=>/^\d+ /.test(x));
       const title=pieces.slice(Math.max(0,start)).map((name,i)=>i?name:sectionName(name)).join(sep);
       const number=pieces[start]?.match(/^\d+/)?.[0]||String([...indices.get(mod)].indexOf(chapterOf(section))+1).padStart(2,'0');
-      html+='<button class="group" data-fold="'+esc(key)+'" aria-expanded="'+!folded+'">'+icon(folded?'right':'down')+'<span class="seq">'+number+'</span>'+
-        esc((view===mod?'':modules[mod][0]+' · ')+(title||'未分组'))+'<small>'+group.filter(r=>r.done).length+' / '+group.length+'</small></button>';
+      html+='<div class="groupLine"><button class="group" data-fold="'+esc(key)+'" aria-expanded="'+!folded+'">'+icon(folded?'right':'down')+'<span class="seq">'+number+'</span>'+
+        esc((view===mod?'':modules[mod][0]+' · ')+(title||'未分组'))+'<small>'+group.filter(r=>r.done).length+' / '+group.length+'</small></button>'+
+        '<button class="addHere" data-add="'+group[0].id+'" title="在此分组添加题目">＋ 添加题目</button></div>';
       const reading=group[0].reading;
       if(!folded && reading && reading[1].startsWith('https://')){
         html+='<a class="reading" href="'+esc(reading[1])+'" target="_blank" rel="noopener noreferrer">相关阅读　'+esc(reading[0])+' ↗</a>';
       }
       if(!folded)html+=group.map(row).join('');
     }
+  }
+  if(!html&&!blind&&inTopic&&section&&!data.some(x=>x.mod===view&&(x.section===section||x.section.startsWith(section+sep)))){
+    html='<div class="empty">这个小节还没有题目<br><br><button class="primary" id="firstQuestion">＋ 添加第一道题</button></div>';
   }
   $('rows').innerHTML=html||'<div class="empty">'+(view==='stars'&&!data.some(r=>r.star)?'点击题目右侧的星标，把它加入复做列表。':'没有匹配的题目')+'<br><br><button class="outline" id="reset">重置筛选</button></div>';
   if(top)window.scrollTo(0,0);
@@ -228,7 +238,7 @@ function detail(r,random=false,keep=false){
   current=r;drawMode=random;
   const hide=blind&&!revealed;
   show(logo(r)+esc(r.src)+(random?' · 随机抽题':'')+closeBtn+
-    '<h2>'+esc(r.full||r.title)+'</h2>'+
+    '<h2>'+esc(r.title)+'</h2>'+
     (hide?'<button class="outline" data-job="reveal">查看训练点</button>':badge(r)+'<p>'+esc(modules[r.mod][0]+' · '+r.section)+'</p><div class="hint">'+esc(r.tip)+'</div>')+
     (r.url.includes('#problem-')?'<p>在 QOJ 比赛页选择 '+esc(r.url.split('#problem-')[1])+' 题。</p>':'')+
     '<div class="actions"><button class="primary" data-job="url">'+icon('open')+'打开题面</button>'+
@@ -236,6 +246,7 @@ function detail(r,random=false,keep=false){
     (r.solution?'<button class="outline" data-job="solution">查看题解</button>':'')+'</div>'+
     '<div class="actions"><button class="outline" data-job="done">'+icon('check')+(r.done?'取消完成':'标记完成')+'</button>'+
     '<button class="outline star '+(r.star?'on':'')+'" data-job="star">'+icon('star')+(r.star?'取消复做':'加入复做')+'</button>'+
+    (blind?'':'<button class="outline" data-job="edit">编辑题目</button>')+
     (random?'<button data-job="next">换一题</button>':'')+'</div>');
 }
 function draw(){
@@ -249,14 +260,13 @@ function draw(){
 async function job(op,r){
   if(locked)return;
   if(op==='close')return $('modal').close();
+  if(op==='edit')return editor('edit',r.mod,r.section,r);
   if(op==='next')return draw();
   if(op==='reveal'){revealed=true;return detail(r,drawMode,true)}
   locked=true;
   try{
     if(op==='load'){
-      const fresh=await api('load');
-      data=fresh.map((v,id)=>({...v,id,src:source(v.url)}));
-      current=null;shuffle();render();return;
+      install(await api('load'));render();return;
     }
     if(op==='done'||op==='star'){
       const old=r[op];
@@ -322,7 +332,17 @@ $('tabs').onclick=e=>{
   tab=+b.dataset.tab;render(true);
 };
 let timer;
+$('manage').onclick=e=>{
+  if(e.target.id==='newSection')editor('section',view,section);
+  if(e.target.id==='newQuestion')editor('add',view,section);
+};
 $('rows').onclick=e=>{
+  if(e.target.id==='firstQuestion')return editor('add',view,section);
+  const add=e.target.closest('[data-add]');
+  if(add){
+    const r=data[+add.dataset.add];
+    return editor('add',r.mod,r.section);
+  }
   const g=e.target.closest('[data-fold]');
   if(g){
     const k=g.dataset.fold;
@@ -355,6 +375,7 @@ $('up').onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
 window.onscroll=()=>$('up').classList.toggle('visible',scrollY>420);
 $('help').onclick=()=>show(icon('keys')+'快捷键'+closeBtn+[['搜索题目','Ctrl F'],['查看详情','单击题目'],['打开题面','双击题目 / Enter'],['切换完成状态','Space'],['上下选择题目','↑ ↓'],['调整列表字号','Ctrl + / −'],['关闭详情','Esc']].map(([a,b])=>'<div class="shortcut">'+a+'<kbd>'+b+'</kbd></div>').join(''));
 document.onkeydown=e=>{
+  if($('modal').open&&$('editor'))return;
   if(e.ctrlKey&&['+','=','-'].includes(e.key)){e.preventDefault();zoom(scale+(e.key==='-'?-1:1));return}
   if($('modal').open){
     if(e.key===' '&&current&&!e.repeat&&$('inside').querySelector('h2')){e.preventDefault();job('done',current)}
@@ -377,9 +398,91 @@ document.onkeydown=e=>{
     e.preventDefault();current=r;job(e.key===' '?'done':'url',r);
   }
 };
-const lgGroup=document.createElement('optgroup');
-lgGroup.label='洛谷难度';
-luogu.slice(1).forEach((label,i)=>lgGroup.append(new Option(label,'LG'+(i+1))));
-$('level').append(lgGroup);
+function install(payload){
+  if(!payload.directory)throw Error('请关闭旧窗口，重新双击题单打卡.pyw 启动新版。');
+  directory=payload.directory;
+  data=payload.rows.map((v,id)=>({...v,id,src:source(v.url)}));
+  const missing=$('level').querySelector('[value="未分级"]');
+  if(data.some(r=>!r.level)){
+    if(!missing)$('level').append(new Option('未分级','未分级'));
+  }else if(missing)missing.remove();
+  current=null;shuffle();
+}
+function editor(op,mod,path,r=null){
+  if(locked||blind)return;
+  clearTimeout(timer);
+  const creating=op==='section', editing=op==='edit';
+  const title=creating?'添加小节':editing?'编辑题目':'添加题目';
+  const chapters=directory[mod].filter(s=>!s.includes(sep));
+  const chapter=path?chapterOf(path):chapters[0];
+  const shared=r&&data.some(x=>x!==r&&x.url===r.url);
+  const fixed=shared||r?.url.startsWith('../');
+  const options=(list,selected)=>list.map(s=>'<option'+(s===selected?' selected':'')+'>'+esc(s)+'</option>').join('');
+  show(esc(modules[mod][0])+closeBtn+
+    '<form id="editor"><strong>'+title+'</strong>'+
+    (creating?
+      '<label>所属章节<select name="chapter">'+options(chapters,chapter)+'</select></label>'+
+      '<label>小节名称<input name="name" maxlength="80" required placeholder="例如：区间内的不同值"></label>'+
+      '<label>方法介绍（选填）<input name="intro" maxlength="500" placeholder="写一句关键观察"></label>':
+      '<p class="location">'+esc(path)+'</p>'+
+      '<label>题目名称<input name="title" maxlength="300" required value="'+esc(r?.title||'')+'" placeholder="题号和题名"></label>'+
+      '<label>题面链接<input name="url" required maxlength="2048" '+(fixed?'readonly':'')+' value="'+esc(r?.url||'')+'" placeholder="https://"></label>'+
+      '<fieldset><legend>难度</legend>'+levels.map((s,i)=>'<label><input type="radio" name="level" value="'+s+'" '+((r?.level||'普通')===s?'checked':'')+'><span>'+s+'<small>'+['铜牌','银牌','金牌'][i]+'</small></span></label>').join('')+'</fieldset>'+
+      '<label>介绍（主要训练点）<textarea name="tip" rows="3" maxlength="1500" placeholder="写下最值得练习的一步">'+esc(r?.tip||'')+'</textarea></label>'+
+      '<small id="editNote"></small>')+
+    '<div role="alert"></div><div class="actions"><button type="button" class="outline" data-job="close">取消</button>'+
+    '<button class="primary" type="submit">'+(editing?'保存修改':title)+'</button></div></form>');
+  const form=$('editor'), fields=form.elements;
+  if(!creating){
+    const check=()=>{
+      const match=!editing&&data.find(x=>x.url===fields.url.value.trim());
+      if(match?.level)fields.level.value=match.level;
+      form.querySelector('fieldset').disabled=!!match?.level;
+      $('editNote').textContent=match?'已收录此链接，将沿用已有难度和进度。':
+        shared?'此题在多个小节出现，难度共享，题名和介绍只改本处。':
+        fixed?'本地题面由赛题索引定位，链接不可修改。':
+        editing&&fields.url.value.trim()!==r.url?'更换链接将保留打卡和星标，原链接的题解不会迁移。':'';
+    };
+    fields.url.oninput=check;check();
+  }
+  form.querySelector('input').focus();
+  $('modal').scrollTop=0;
+  form.onsubmit=async e=>{
+    e.preventDefault();
+    if(locked)return;
+    const args=Object.fromEntries(new FormData(form));
+    args.mod=mod;
+    args.section=creating?args.chapter:path;
+    if(!creating){
+      args.level=fields.level.value;
+      args.tip=args.tip.replace(/[\r\n]+/g,' ');
+    }
+    if(editing)args.old={title:r.title,tip:r.tip,url:r.url,level:r.level};
+    const submit=form.querySelector('[type=submit]');
+    locked=true;submit.disabled=true;
+    try{
+      install(await api(op,args));
+      $('modal').close();
+      if(!editing){
+        view=mod;inTopic=true;
+        section=creating?args.chapter+sep+args.name.trim():path;
+        reset();
+      }else render();
+      if(!creating){
+        const saved=data.find(x=>x.mod===mod&&x.section===path&&x.url===args.url.trim());
+        if(saved){
+          current=saved;
+          const el=document.querySelector('[data-id="'+saved.id+'"]');
+          el?.classList.add('chosen');
+          if(!editing)el?.scrollIntoView({block:'center'});
+        }
+      }
+      $('nav').querySelector('.active')?.scrollIntoView({block:'nearest'});
+      notify(creating?'小节已创建，可以添加题目了':editing?'修改已保存':'已添加题目');
+    }catch(err){
+      form.querySelector('[role=alert]').textContent=err.message;
+    }finally{locked=false;submit.disabled=false}
+  };
+}
 setInterval(()=>api('ping').catch(()=>{}),30000);
 job('load');

@@ -10,6 +10,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 import tracker_core as core
+import tracker_editor as editor
 
 BASE = Path(__file__).resolve().parent
 TOKEN = secrets.token_urlsafe(32)
@@ -18,10 +19,11 @@ FILES = {'/themes.js': ('themes.js', 'text/javascript'), '/': ('index.html', 'te
          '/app.css': ('app.css', 'text/css'), '/art.svg': ('art.svg', 'image/svg+xml')}
 
 
-def snapshot():
+def snapshot(directory=None):
     core.prepare()
     readings = {}
-    rows = core.load(readings=readings)
+    rows = core.load(readings=readings, directory=directory)
+    levels = editor.overrides(editor.read(editor.OVERRIDES))
     nav = core.navigation(rows)
     rates, solutions, stars = core.difficulty(), core.editorials(), core.review()
     result = []
@@ -33,14 +35,17 @@ def snapshot():
         result.append(dict(mod=mod, section=section, reading=readings.get((mod, section)), done=mark == '☑', title=title,
                            url=url, tip=tip, full=full, contest=contest, star=url in stars,
                            solution=solution + (f'#page={page}' if page and ed else ''),
-                           rating=rates.get(url)))
+                           level=levels.get(url, editor.difficulty(rates.get(url))), rating=rates.get(url)))
     return result
 
 
 def action(data):
     op = data['op']
-    if op == 'load':
-        return snapshot()
+    if op in ('load', 'section', 'add', 'edit'):
+        if op != 'load':
+            editor.update(data)
+        directory = {}
+        return dict(rows=snapshot(directory), directory=directory)
     url = data['url']
     if op == 'open':
         row = next((r for r in snapshot() if r['url'] == url), None)
@@ -96,7 +101,7 @@ class Handler(BaseHTTPRequestHandler):
         self.server.last = time.monotonic()
         try:
             size = int(self.headers['Content-Length'])
-            if not 0 < size < 16384:
+            if not 0 < size < 32768:
                 raise ValueError('请求长度无效')
             data = json.loads(self.rfile.read(size))
             with LOCK:

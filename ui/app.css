@@ -195,3 +195,31 @@ nav .subtopics .subtopics{margin-left:6px}
 .reading{display:block;padding:7px 20px;background:var(--soft);font-size:13px;color:var(--accent);text-decoration:none}
 .reading:hover{text-decoration:underline}
 .blind .reading{display:none}
+
+#manage:not([hidden]),.groupLine{display:flex;align-items:center}
+#manage{margin:-4px 0 10px;gap:6px;flex-wrap:wrap;color:var(--muted);font-size:13px}
+#manage span{flex:1;min-width:90px;overflow-wrap:anywhere}
+#manage button,.addHere{color:var(--accent);font-size:13px;height:32px}
+.groupLine{background:var(--soft);border-top:1px solid var(--line)}
+.groupLine .group{flex:1;min-width:0;border:0;padding-right:8px;overflow-wrap:anywhere}
+.groupLine .group:hover,.addHere:hover{background:var(--pale)}
+.addHere{margin-right:8px;padding:0 9px}
+#editor{display:grid;gap:14px;padding-top:8px}
+#editor strong{font-size:20px}
+#editor .location{margin:-9px 0 0;overflow-wrap:anywhere}
+#editor label,#editor legend{font-size:13px;font-weight:600}
+#editor input:not([type=radio]),#editor textarea,#editor select{display:block;width:100%;height:auto;margin-top:5px;padding:9px 11px;border:1px solid var(--line);border-radius:9px;font-family:inherit;font-weight:400;font-size:14px;background:var(--soft);color:var(--ink)}
+#editor textarea{resize:vertical;min-height:70px;line-height:1.6}
+#editor input:focus,#editor textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+#editor fieldset{border:none;margin:0;padding:0;display:flex;gap:8px;min-width:0}
+#editor legend{padding:0 0 5px}
+#editor fieldset label{flex:1;cursor:pointer;position:relative}
+#editor input[type=radio]{position:absolute;opacity:0}
+#editor fieldset span{display:flex;gap:6px;align-items:baseline;justify-content:center;padding:9px 2px;border:1px solid var(--line);border-radius:9px}
+#editor fieldset :checked+span{background:var(--pale);color:var(--accent);border-color:var(--accent)}
+#editor fieldset :focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+#editor small,#editor input[readonly]{color:var(--muted);font-weight:400}
+#editor [role=alert]{color:#d84a59}
+#editor [role=alert]:empty,#editNote:empty{display:none}
+#editor .actions{margin:2px 0 0;justify-content:flex-end}
+@media(max-width:530px){#manage button,.addHere{padding:0 5px;font-size:12px}#editor fieldset small{display:none}dialog{padding:17px}}

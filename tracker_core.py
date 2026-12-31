@@ -14,17 +14,22 @@ MODULES = {'数据结构':'数据结构题单', '字符串':'字符串题单', '
            '计算几何':'计算几何题单', '博弈论':'博弈论题单', '贪心':'贪心题单', '枚举优化':'枚举优化题单', 'Ad Hoc':'AdHoc题单'}
 ROW = re.compile(r'^\| ([☐☑]) \| \[(.*?)\]\(([^)]+)\) \| (.*?) \|\r?$',re.M)
 
-def load(folder=ROOT, readings=None):
+def sections(lines):
+    path = []
+    for line in lines:
+        h = re.match(r'^(#{2,4}) (.+)', line.rstrip('\r\n'))
+        if h:
+            path = path[:len(h[1])-2] + [h[2]]
+        yield ' › '.join(path), bool(h)
+
+
+def load(folder=ROOT, readings=None, directory=None):
     result = []
     for name, stem in MODULES.items():
-        text = (folder/(stem+'.md')).read_bytes().decode('utf8')
-        path = []
-        section = ''
-        for line in text.splitlines():
-            h = re.match(r'^(#{2,4}) (.+)', line)
-            if h:
-                path = path[:len(h[1])-2] + [h[2]]
-                section = ' › '.join(path)
+        lines = (folder/(stem+'.md')).read_text('utf8').splitlines()
+        for line, (section, heading) in zip(lines, sections(lines)):
+            if heading and directory is not None:
+                directory.setdefault(name, []).append(section)
             elif readings is not None and line.startswith('相关阅读'):
                 link = re.fullmatch(r'相关阅读　\[([^]]+)\]\((https://[^\s()]+)\)', line)
                 if link:
