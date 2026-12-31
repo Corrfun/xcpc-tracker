@@ -1,9 +1,7 @@
 """Local XCPC desktop launcher. All data stays on this machine."""
 import json
 import os
-import runpy
 import secrets
-import sqlite3
 import subprocess
 import threading
 import time
@@ -11,8 +9,9 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+import tracker_core as core
+
 BASE = Path(__file__).resolve().parent
-core = runpy.run_path(str(BASE / '经典版.pyw'))
 TOKEN = secrets.token_urlsafe(32)
 LOCK = threading.Lock()
 FILES = {'/themes.js': ('themes.js', 'text/javascript'), '/': ('index.html', 'text/html'), '/app.js': ('app.js', 'text/javascript'),
@@ -20,15 +19,11 @@ FILES = {'/themes.js': ('themes.js', 'text/javascript'), '/': ('index.html', 'te
 
 
 def snapshot():
-    if 'prepare' in core:
-        core['prepare']()
+    core.prepare()
     readings = {}
-    rows = core['load'](readings=readings)
-    try:
-        nav = core['navigation'](rows) if 'prepare' in core else core['navigation']()
-    except sqlite3.Error:
-        nav = {}
-    rates, solutions, stars = core['difficulty'](), core['editorials'](), core['review']()
+    rows = core.load(readings=readings)
+    nav = core.navigation(rows)
+    rates, solutions, stars = core.difficulty(), core.editorials(), core.review()
     result = []
     for mod, section, mark, title, url, tip in rows:
         full, contest, ed, page = nav.get(url, (title, '', '', 0))
@@ -52,11 +47,11 @@ def action(data):
         key = data['key']
         if not row or key not in ('url', 'contest', 'solution') or not row[key]:
             raise ValueError('找不到对应链接，请刷新。')
-        core['open_url'](row[key].split('#problem-')[0])
+        core.open_url(row[key].split('#problem-')[0])
         return {}
     if op not in ('done', 'star') or type(data.get('old')) is not bool:
         raise ValueError('操作无效')
-    matches = [r for r in core['load']() if r[4] == url]
+    matches = [r for r in core.load() if r[4] == url]
     if not matches:
         raise ValueError('题单已变动，请刷新。')
     old = data['old']
@@ -64,9 +59,9 @@ def action(data):
         before, after = ('☑', '☐') if old else ('☐', '☑')
         if not any(r[2] == before for r in matches):
             raise ValueError('题单已变动，请刷新。')
-        core['save'](url, before, after)
+        core.save(url, before, after)
     else:
-        core['star'](url, old)
+        core.star(url, old)
     return {}
 
 
@@ -136,5 +131,7 @@ if __name__ == '__main__':
     try:
         main()
     except Exception as exc:
-        from tkinter import messagebox
-        messagebox.showerror('启动失败', f'{exc}\n可双击「经典版.pyw」继续使用。')
+        if os.name == 'nt':
+            import ctypes
+            ctypes.windll.user32.MessageBoxW(None, str(exc), '启动失败', 0x10)
+        raise

@@ -1,0 +1,293 @@
+"""题单解析、进度存储和题目导航。"""
+from pathlib import Path
+import os
+import json
+import shutil
+import hashlib
+import re
+import tempfile
+import webbrowser
+
+BASE = Path(__file__).resolve().parent
+ROOT = BASE / 'data'
+MODULES = {'数据结构':'数据结构题单', '字符串':'字符串题单', '数学':'数学题单', 'DP':'动态规划题单', '图论':'图论题单',
+           '计算几何':'计算几何题单', '博弈论':'博弈论题单', '贪心':'贪心题单', '枚举优化':'枚举优化题单', 'Ad Hoc':'AdHoc题单'}
+ROW = re.compile(r'^\| ([☐☑]) \| \[(.*?)\]\(([^)]+)\) \| (.*?) \|\r?$',re.M)
+
+def load(folder=ROOT, readings=None):
+    result = []
+    for name, stem in MODULES.items():
+        text = (folder/(stem+'.md')).read_bytes().decode('utf8')
+        path = []
+        section = ''
+        for line in text.splitlines():
+            h = re.match(r'^(#{2,4}) (.+)', line)
+            if h:
+                path = path[:len(h[1])-2] + [h[2]]
+                section = ' › '.join(path)
+            elif readings is not None and line.startswith('相关阅读'):
+                link = re.fullmatch(r'相关阅读　\[([^]]+)\]\((https://[^\s()]+)\)', line)
+                if link:
+                    readings[name, section] = link.groups()
+            m = ROW.fullmatch(line)
+            if m:
+                mark,title,url,tip = m.groups()
+                result.append((name,section,mark,title.replace('\\',''),url,tip))
+    return result
+
+def save(url, old, new, folder=ROOT):
+    pending = []
+    for stem in MODULES.values():
+        path = folder/(stem+'.md')
+        data = path.read_bytes()
+        text = data.decode('utf8')
+        matches = [m for m in ROW.finditer(text) if m[3] == url]
+        for m in matches[::-1]:
+            if m[1] == old:
+                text = text[:m.start(1)] + new + text[m.end(1):]
+        if text.encode('utf8') != data:
+            pending.append((path,data,text))
+    if not pending:
+        raise ValueError('题目已变动，请刷新后再试。')
+    for path,data,text in pending:
+        with tempfile.NamedTemporaryFile(dir=folder,delete=False) as f:
+            tmp = Path(f.name)
+            f.write(text.encode('utf8'))
+        try:
+            if path.read_bytes() != data:
+                raise ValueError('文件已在其他窗口修改，请刷新后再试。')
+            os.replace(tmp,path)
+        finally:
+            tmp.unlink(missing_ok=True)
+
+# Upgrade an untouched previous edition while preserving checked rows.
+PREVIOUS_EDITION = {
+    "数据结构题单.md": "413644523cd3ebe9cd4501ec2fb24c77f35879c6f88a69d4371d9b5bafb0d045",
+    "字符串题单.md": "e7bf2ced31531ec6497780d8d013f4b9e667ab5ecb71b05ac4c522f800b1a3c1",
+    "数学题单.md": "5e8f5cc741d203c467825ffa6b2c46dc742a616a7d1c61fdcb9105ebf0b3ee3b",
+    "动态规划题单.md": "ad1b336930b6615bf1c1d730f68b5b2db2726911b3bfd98096f6ce2db923ed6c",
+    "图论题单.md": "ae6bb1cae59b6510475ffe95798954cf7a63b2ac15cb7a286e3a70d70b534f60",
+    "计算几何题单.md": "f2a6021c91db3c902069a8b5e2fc06115d43fc762bbcace64b318a8f76c8f84e",
+    "博弈论题单.md": "171056a09f77d0b46a94b07f393a87ed1902f37aef2e2bfc04ced4bf78af4138",
+    "AdHoc题单.md": "944805dc9d5ccdcf58473e3085179e4ca87cc56b979e5a38b32b0993d338dd0b"
+}
+
+SPLIT_EDITION = {
+    "数据结构题单.md": "a21fb197822f052e4e0f898e2042790132bf92f73053a9bae68a5bf8e13b8588",
+    "AdHoc题单.md": "e17e0974ba3ab93d9c72e513e71b8cc5ff99e416ad6bab5ef2bcac12a281b67a"
+}
+
+TOPIC_EDITION = {
+    "贪心题单.md": "e4bc1d73b23d315ad149cd93625247f48f4128828c10571c119ef929cd913c75",
+    "数据结构题单.md": "d772023774ca268fe8500c81591c9a78c3f379f210bcf8cc27aaade8de75e2f3",
+    "动态规划题单.md": "a0b900b3c9765c26f2f6966244bda3b32a18ea124c1e6e1051d5e96b6f761966",
+    "图论题单.md": "18da4acdff251cf45f693aba7bafc792d8fe798f105d7a32b5bbc4f479edef6e",
+    "AdHoc题单.md": "5689979415595e05ba7e7a03f93d9b7d432a267fe4cb8b036b56f8d011da98aa"
+}
+
+GRAPH_MATH_EDITION = {
+    "图论题单.md": "95bf0f0f3c76adfd8baa5a477b4e7921314cf89f443aee4b40b81b3132f202d7",
+    "数学题单.md": "4adbabacf57452baa10763ace6b33e0690eb8f8f07a3aa3fdfedbfb459891654",
+    "动态规划题单.md": "d79691cd16f73580fdc6d0d2f96efe5b861498c26c4eb9942554f4fc66e1b61c"
+}
+
+NUMBER_THEORY_EDITION = {"数学题单.md": "47594a88d002ecbb7fa2048a69d209140f0c21c54dde54d0f651190122559db5"}
+
+ENUM_EDITION = {
+    "数据结构题单.md": "d306cc1077e6e388b4ced34481a63c1484cf4df1f07ddd6087a7259907b8e588",
+    "动态规划题单.md": "4a5a52cbdc5c84c74e7db7358b58fedff529abc6704e1b5062a37aa485429a21"
+}
+MAP_EDITION = {
+    "AdHoc题单.md": "02a279ae030b2e78f1b38734006ab420b069cd019b813fedfecf4a9a45a3741f",
+    "动态规划题单.md": "4bdf988a2c4394fed29cc41a21fdf0dbad4c5dfc236a75cf4bec29e9c516f860",
+    "博弈论题单.md": "aeb0aacd5d9c54cc3352bf610646669537301f49e2df4b460dd9a23752803f1f",
+    "图论题单.md": "2a6eb3a848fa1ae5c60408e3b862ebb0e3a37cf5774968ecba7f79e9bd604c08",
+    "字符串题单.md": "c00f02dfb72b46c85d39288fae8227b87dea659d9fae1a733c0600aed05ee942",
+    "数学题单.md": "b25186712c62959bc4393cba36b132a17d3bea195aeb6332b34c6c5874047edc",
+    "数据结构题单.md": "1357ef1048ea46685928df3a59467a637a178f139507509bb68d2c969bf92f28",
+    "枚举优化题单.md": "b3460d17a7b5a943f9318748c190b544c99f76fb4c691a6923025e71bfa9bf44",
+    "计算几何题单.md": "aea9d3ab36dbac40ca936f75a9ec1732c7482bda8c1a33339a5dd14d1c845ce0",
+    "贪心题单.md": "82068f97c6ba24b6b530b7e5700b054b18269184d9f5a92712323b037111bc95"
+}
+HIERARCHY_EDITION = {
+    "数据结构题单.md": "3a54acd5cf22d58341e23b48bf925cc526d1bda947e33e041af8fc2ff34a18dc",
+    "字符串题单.md": "e32d5d442f1a6f2dac15b449f00b6236281c495c1dc7de981bcf5fa2c2dc9fdc",
+    "数学题单.md": "235fb34fb4b5f904b77d1901d92cb6d6957fdb741fa92a3269531e0929c69ec7",
+    "动态规划题单.md": "af52c969c5fc751a6d50382addcc10d19b56adde545da807d808c8dc07dda595",
+    "图论题单.md": "0358c744a2f41fa39729762d4866476219078b26064a2f3241b24968b163042f",
+    "计算几何题单.md": "aea9d3ab36dbac40ca936f75a9ec1732c7482bda8c1a33339a5dd14d1c845ce0",
+    "贪心题单.md": "82068f97c6ba24b6b530b7e5700b054b18269184d9f5a92712323b037111bc95",
+    "枚举优化题单.md": "b3460d17a7b5a943f9318748c190b544c99f76fb4c691a6923025e71bfa9bf44",
+    "AdHoc题单.md": "02a279ae030b2e78f1b38734006ab420b069cd019b813fedfecf4a9a45a3741f"
+}
+RECENT_EDITION = {
+    "数据结构题单.md": "846be57ed8cb0493f5e950e1065027968f45df2fc50cba5c24b7f0055e02b09d",
+    "字符串题单.md": "a735977311c096db513a908c894112fd6b330dedf1c85afd03ca06202c9f1467",
+    "数学题单.md": "a994e006a30080ee0e883f0aeb5ef4ad685f0ae9f720f1c0642928712eb88530",
+    "动态规划题单.md": "b7f324c3c8e99345f9c89514e049ccf0974e03def5956857919e8a13e3aeba35",
+    "图论题单.md": "5455381a788808a03dd34d902bf8f9b9b13044b4dee8f1eb4a95f5090054ad4b",
+    "计算几何题单.md": "12e6f3c517974fd337f92ca1a7b3f627ba06400f5e9b269c412c259e2734525c",
+    "博弈论题单.md": "aeb0aacd5d9c54cc3352bf610646669537301f49e2df4b460dd9a23752803f1f",
+    "贪心题单.md": "422a03ad668c8a1fd9ed5213c00c4f7eb92ce87f9f9f7d2602bbce56ffd12545",
+    "枚举优化题单.md": "aaa51433e7e11b72c665f62b5dc18a55744f7f9b64787c32e369cf21efda8e05",
+    "AdHoc题单.md": "35f2e3136ab8c6ebf2b2174d266537a5f0149bccd8800115910639207d8d4cd0"
+}
+ARC_EDITION = {
+    "AdHoc题单.md": "3f0d82260c5aeeb293aaa92e45aa4b28bfca31b56838c74cf38973f3409857ca",
+    "动态规划题单.md": "c2d21d01bb209c9657f1fa5b782ebc1cac61226f04984accf1e7ef08bc1602ae",
+    "博弈论题单.md": "8357ebbf33efe1ffbc3c1f55a2923ba22b5e3ebc402cb381e48851f25cabd4c3",
+    "图论题单.md": "791eee21b5aafef844b80de598d98a144d7c6a9c6c52087e99aae696a70d70a9",
+    "字符串题单.md": "0e991a6d54a121d7a00f5795413e1db17ecbe39deea11bf5f721d93f89ce91ba",
+    "数学题单.md": "95fda1a70c25f8eae50bcc20d118ed19e5e4a850487ef1a38b9a14b6677c6421",
+    "数据结构题单.md": "3c3529818e76fdfff4e66788f9e6c627d7a67876910f910c2a1fda79955ae373",
+    "枚举优化题单.md": "85ea156e1f13b7672b97ac1fad2f59a43cb1c6d906ef159c6bccff530d1d8298",
+    "计算几何题单.md": "d71aa757ae927e2a3a774619462eecbf9d13f58ee20ee8ac4bc0d4a2a7536229",
+    "贪心题单.md": "732c74268723f5fb66c8246d5a5bb9329b78fb33aaded9dcc9ab60fa4d70bab7"
+}
+READING_EDITION = {
+    "数据结构题单.md": "be721f2831954067466724b72ec772f4cb6e029f59366c1b22cac92049ade331",
+    "字符串题单.md": "fcaf7854370ccfa5079d89987aa8417db3d43e30b3b54572de4908a72faabf4c",
+    "数学题单.md": "f0a4ac394fdb46a49175ba5e9195c0b578789ee3519acfa29ca7b6e46388a01b",
+    "动态规划题单.md": "89b699f890cd5b07d15e06ddbcbcbc366850db27d1e21ed2f8d3343a4314bee7",
+    "图论题单.md": "a5b713255369f5b2eb4b39833893d3a2cee0f7c605ee5307732f17aeffbe0229",
+    "计算几何题单.md": "0da41717eda534e40d87ec85d852e021c07d10f2c61c06147d5a5bc2a8461cf2",
+    "博弈论题单.md": "5d686e840e57117843ded76089b51b336178f9dadea3206464fffb152978d00b",
+    "贪心题单.md": "b9e26bd8ebb4736b49364dcea02dd84b86f70231894e4737dd510e450bfe68c2",
+    "枚举优化题单.md": "547e8a320c48e6fd5547e3f9e54c80a801f39e76c6b2381e678fce7efc707d3f",
+    "AdHoc题单.md": "c210dbff480d8d1ea85ddf55c694f8b93d372e3adc948d412623dbe0ce1a81ea"
+}
+REPLACEMENTS = {
+    "https://judge.yosupo.jp/problem/static_range_count_distinct": "https://www.luogu.com.cn/problem/P1972",
+    "https://judge.yosupo.jp/problem/range_kth_smallest": "https://www.luogu.com.cn/problem/P3834",
+    "https://judge.yosupo.jp/problem/persistent_unionfind": "https://www.luogu.com.cn/problem/P3402"
+}
+EDITIONS = (PREVIOUS_EDITION, SPLIT_EDITION, TOPIC_EDITION, GRAPH_MATH_EDITION, NUMBER_THEORY_EDITION, ENUM_EDITION, MAP_EDITION, HIERARCHY_EDITION, RECENT_EDITION, ARC_EDITION, READING_EDITION)
+
+def upgrade_lists():
+    # 跨专题移动题目时，在替换任何文件前收集全部打卡。
+    done = {m[3] for stem in MODULES.values() if (ROOT / (stem + '.md')).exists()
+            for m in ROW.finditer((ROOT / (stem + '.md')).read_text('utf8')) if m[1] == '☑'}
+    done.update(new for old,new in REPLACEMENTS.items() if old in done)
+    for filename in set().union(*EDITIONS):
+        path = ROOT / filename
+        if not path.is_file():
+            continue
+        original = path.read_bytes()
+        text = original.decode('utf-8-sig').replace('\r\n', '\n')
+        template = ROW.sub(lambda m: m[0].replace('☑', '☐', 1), text)
+        if hashlib.sha256(template.encode('utf8')).hexdigest() not in (version.get(filename) for version in EDITIONS):
+            continue
+        fresh = (BASE / 'examples' / filename).read_text('utf8')
+        updated = ROW.sub(lambda m: m[0].replace('☐', '☑', 1) if m[3] in done else m[0], fresh)
+        with tempfile.NamedTemporaryFile(dir=ROOT, delete=False) as f:
+            tmp = Path(f.name)
+            f.write(updated.encode('utf8'))
+        try:
+            if path.read_bytes() == original:
+                os.replace(tmp, path)
+        finally:
+            tmp.unlink(missing_ok=True)
+
+
+def prepare():
+    ROOT.mkdir(exist_ok=True)
+    missing = [path for path in (BASE / 'examples').iterdir()
+               if path.suffix in ('.json', '.md') and not (ROOT / path.name).exists()]
+    if not missing:
+        upgrade_lists()
+        return
+    done = {m[3] for stem in MODULES.values() if (ROOT / (stem + '.md')).exists()
+            for m in ROW.finditer((ROOT / (stem + '.md')).read_text('utf8')) if m[1] == '☑'}
+    for path in missing:
+        target = ROOT / path.name
+        if path.suffix == '.md' and done:
+            text = ROW.sub(lambda m: m[0].replace('☐', '☑', 1) if m[3] in done else m[0],
+                           path.read_text('utf8'))
+            target.write_text(text, encoding='utf8')
+        else:
+            shutil.copyfile(path, target)
+    # Read completed links before removing rows that moved to the new list.
+    upgrade_lists()
+
+
+def navigation(rows):
+    result = {}
+    for _, _, _, title, url, _ in rows:
+        cf = re.fullmatch(r'https://codeforces\.com/problemset/problem/([0-9]+)/[A-Za-z0-9]+', url)
+        at = re.fullmatch(r'(https://atcoder\.jp/contests/[a-z0-9_]+)/tasks/[a-z0-9_]+', url)
+        if url.startswith('https://qoj.ac/contest/'):
+            result[url] = (title, url.split('#')[0].split('/problem/')[0], '', 0)
+        elif cf:
+            result[url] = (title, 'https://codeforces.com/contest/' + cf[1], '', 0)
+        elif at:
+            result[url] = (title, at[1], '', 0)
+    return result
+
+
+def review(folder=ROOT):
+    path=folder/'复做.json'
+    if not path.exists():return set()
+    items=json.loads(path.read_text('utf8'))
+    if not isinstance(items,list) or any(not isinstance(s,str) for s in items):
+        raise ValueError('复做.json 格式不正确，未覆盖。')
+    stars = set(items)
+    if stars.intersection(REPLACEMENTS):
+        active = {r[4] for r in load(folder)}
+        for old, new in REPLACEMENTS.items():
+            if old in stars and old not in active and new in active:
+                stars.remove(old)
+                stars.add(new)
+    return stars
+
+
+def star(url,expected,folder=ROOT):
+    path=folder/'复做.json'
+    old=path.read_bytes() if path.exists() else None
+    items=review(folder)
+    if (url in items)!=expected:
+        raise ValueError('复做列表有变化，请刷新。')
+    items.symmetric_difference_update({url})
+    with tempfile.NamedTemporaryFile(dir=folder,delete=False) as f:
+        tmp=Path(f.name)
+        f.write((json.dumps(sorted(items),ensure_ascii=False,indent=2)+'\n').encode('utf8'))
+    try:
+        if (path.read_bytes() if path.exists() else None)!=old:
+            raise ValueError('复做列表有变化，请刷新。')
+        os.replace(tmp,path)
+    finally:tmp.unlink(missing_ok=True)
+
+def open_url(url):
+    if url.startswith('https://'):
+        webbrowser.open(url)
+    elif url.startswith('../Contest/'):
+        raw,_,page=url.partition('#')
+        path=(ROOT/raw).resolve()
+        if ROOT.parent/'Contest' not in path.parents or path.suffix not in ('.pdf','.md','.zip'):
+            raise ValueError('不支持的题目路径')
+        if not path.is_file():raise FileNotFoundError(path)
+        if path.suffix=='.zip':webbrowser.open(path.parent.as_uri())
+        else:webbrowser.open(path.as_uri()+('#'+page if page else ''))
+    else:raise ValueError('无法打开此地址')
+
+def difficulty(folder=ROOT):
+    try:
+        raw=json.loads((folder/'难度.json').read_text('utf8'))
+        # 使用新版随包洛谷评级，兼容旧版 data 中的估档。
+        bundled = json.loads((BASE/'examples/难度.json').read_text('utf8'))
+        for url, value in bundled.items():
+            if url not in raw or (value[0] == 'LG' and raw[url][:1] == ['估']):
+                raw[url] = value
+        return {url:tuple(v) for url,v in raw.items()
+                if isinstance(v,list) and len(v)>=3 and v[0] in ('CF','AT','估','LG')
+                and isinstance(v[2],int) and 1<=v[2]<=4}
+    except (AttributeError,OSError,ValueError):
+        return {}
+
+def editorials(folder=ROOT):
+    try:
+        raw=json.loads((BASE/'examples/外站题解.json').read_text('utf8'))
+        raw.update(json.loads((folder/'外站题解.json').read_text('utf8')))
+        return {k:v for k,v in raw.items() if isinstance(v,str) and
+                re.fullmatch(r'https://(?:atcoder\.jp/contests/[a-z0-9_]+/editorial(?:/\d+)?|www\.luogu\.com\.cn/problem/solution/P\d+|codeforces\.com/blog/entry/\d+)',v)}
+    except (OSError,ValueError,AttributeError):
+        return {}
