@@ -16,6 +16,7 @@
 | ☐ | [CF1618F Reverse](https://codeforces.com/problemset/problem/1618/F) | 从目标二进制串反推，判断翻转及末尾补位能留下哪些核心片段 |
 | ☐ | [CF1644D Cross Coloring](https://codeforces.com/problemset/problem/1644/D) | 倒序看每次染色，判断是否至少留下一个可见格子 |
 | ☐ | [CF1638D Big Brush](https://codeforces.com/problemset/problem/1638/D) | 倒着擦除同色方块，只重新检查与它相交的方块 |
+| ☐ | [2024 CCPC 郑州 C · Middle Point](https://qoj.ac/contest/1873#problem-C) | 先把非零边长对应的坐标比例约分，用分母确定至少要平分几次，再从目标点倒推，每次把坐标翻倍并减去一个角点 |
 
 ## 02 操作不变量
 
@@ -63,6 +64,7 @@
 | ☐ | [2023 CCPC 桂林 M · Flipping Cards](https://qoj.ac/contest/1404#problem-M) | 固定中位数门槛，把每张牌翻面前后的达标差看作区间收益 |
 | ☐ | [CF1843E Tracking Segments](https://codeforces.com/problemset/problem/1843/E) | 二分操作次数，每个区间只检查被点亮的位置是否过半 |
 | ☐ | [2026 ICPC 成都 K · Keep Your Distance](https://qoj.ac/contest/4607#problem-K) | 下一步只要求离得足够远，前一层的可行坐标需要保留哪些极值 |
+| ☐ | [2024 CCPC 郑州 M · Rejection Sampling](https://qoj.ac/contest/1873#problem-M) | 提出所有元素都不选的公共概率，剩下每项只看选中与落选的概率比。二分公共比例系数的对数，让概率和达到指定值 |
 
 ## 04 构造题
 
@@ -94,6 +96,7 @@
 | ☐ | [CF2271C XOR Problem](https://codeforces.com/problemset/problem/2271/C) | 改为构造前缀异或序列，比较同值第几次出现时收益归零，再安排相邻异或不超过上界 |
 | ☐ | [ARC231B Three Mex](https://atcoder.jp/contests/arc231/tasks/arc231_b) | 先放入两个 mex 强制存在的数，检查是否已异或出禁值，再用同一个新高位补齐缺少的结果 |
 | ☐ | [CF1630A And Matching](https://codeforces.com/problemset/problem/1630/A) | 利用互补数配对清空按位与，只改少数几对补出目标 |
+| ☐ | [2024 CCPC 哈尔滨 A · Build a Computer](https://qoj.ac/contest/1817#problem-A) | 沿区间两端的二进制前缀分叉。一旦剩余位可以任填，就让相同剩余长度的路径共用一段子图 |
 
 ### 把操作次数压到上限内
 

@@ -196,12 +196,22 @@ RATED_EDITION = {
     "数据结构题单.md": "8c9281da8a6ca2a0f4affc14ad0bad3eaccc4755b075d8a3025b8d5c1214a2c6",
     "字符串题单.md": "35fd307fc4c8b51d2bf79f04ec516a067a2e463a0e05cdca571eb715af266397"
 }
+NEXT_EDITION = {
+    "博弈论题单.md": "38c9f14fc7b4c23fb4a00dd2936591d0f4ff2e89bddfb9d2bdf712f558dca041",
+    "字符串题单.md": "73e4adec82f8669245c56c69f9df0eb5c29832489de7448ca281bbab685f5d17",
+    "数据结构题单.md": "0e26d4148ae37ab4b413d46989eec4b650fd11c3fda950fc92781e643e980810",
+    "图论题单.md": "3960054d453eef5c5709f0afeb325c3c43bf34a3f6e874607e061fe576f420a0",
+    "AdHoc题单.md": "e8cc97d0031b30d89310e7fbe6fc23f20bb788f49166d69243cb5a2025494139",
+    "数学题单.md": "3b18a4241c460d2043ec26fddb022ab9e9ad752801dbb82b13177dbf23046ae9",
+    "动态规划题单.md": "a083fdd45bc73e5e69acf20e66620abd296bc30316a114c2831f1c5c3a17ebc7",
+    "计算几何题单.md": "a924106212cd3c197b611e0503a7bcbc19da78e5f136b262f6e63302b174b819"
+}
 REPLACEMENTS = {
     "https://judge.yosupo.jp/problem/static_range_count_distinct": "https://www.luogu.com.cn/problem/P1972",
     "https://judge.yosupo.jp/problem/range_kth_smallest": "https://www.luogu.com.cn/problem/P3834",
     "https://judge.yosupo.jp/problem/persistent_unionfind": "https://www.luogu.com.cn/problem/P3402"
 }
-EDITIONS = (PREVIOUS_EDITION, SPLIT_EDITION, TOPIC_EDITION, GRAPH_MATH_EDITION, NUMBER_THEORY_EDITION, ENUM_EDITION, MAP_EDITION, HIERARCHY_EDITION, RECENT_EDITION, ARC_EDITION, READING_EDITION, TREE_EDITION, TREE_DP_EDITION, NUMBERED_EDITION, RATED_EDITION)
+EDITIONS = (PREVIOUS_EDITION, SPLIT_EDITION, TOPIC_EDITION, GRAPH_MATH_EDITION, NUMBER_THEORY_EDITION, ENUM_EDITION, MAP_EDITION, HIERARCHY_EDITION, RECENT_EDITION, ARC_EDITION, READING_EDITION, TREE_EDITION, TREE_DP_EDITION, NUMBERED_EDITION, RATED_EDITION, NEXT_EDITION)
 
 def upgrade_lists():
     # 跨专题移动题目时，在替换任何文件前收集全部打卡。
