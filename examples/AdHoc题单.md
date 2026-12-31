@@ -18,6 +18,7 @@
 | ☐ | [CF1638D Big Brush](https://codeforces.com/problemset/problem/1638/D) | 倒着擦除同色方块，只重新检查与它相交的方块 |
 | ☐ | [2024 CCPC 郑州 C · Middle Point](https://qoj.ac/contest/1873#problem-C) | 先把非零边长对应的坐标比例约分，用分母确定至少要平分几次，再从目标点倒推，每次把坐标翻倍并减去一个角点 |
 | ☐ | [CF1819B The Butcher](https://codeforces.com/problemset/problem/1819/B) | 总面积和最长边给出候选外框。倒着找占满当前整行或整列的矩形，剥去它后用剩余长宽继续验证 |
+| ☐ | [AGC063C Add Mod Operations](https://atcoder.jp/contests/agc063/tasks/agc063_c) | 相同输入必须对应相同输出。去重排序后安排模数让最大值绕回零，把操作看成删掉末尾间距、在开头插入新间距，倒推目标间距 |
 
 ## 02 操作不变量
 
@@ -87,6 +88,8 @@
 | ☐ | [2025 CCPC 济南 K · Card Game](https://qoj.ac/contest/2693#problem-K) | 找第一张牌不可避免的失分，再安排后手出牌达到下界 |
 | ☐ | [2025 ICPC 沈阳 F · The Bond Beyond Time](https://qoj.ac/contest/2641#problem-F) | 不相邻时让两点都成为汇点。相邻时把两人引向同一个无弦环，沿环固定方向，检查入口处是否可能走岔 |
 | ☐ | [CF2071C Trapmigiano Reggiano](https://codeforces.com/problemset/problem/2071/C) | 以陷阱为根，按深度从大到小安排奶酪。证明每处理完一层，老鼠的深度都不会超过这一层 |
+| ☐ | [AGC055A ABC Identity](https://atcoder.jp/contests/agc055/tasks/agc055_a) | 把原串等分成三段，每段各取一个字符凑成三种不同字母。把顺序相同的三元组归到同一条子序列，只会用到六种排列 |
+| ☐ | [AGC066A Adjacent Difference](https://atcoder.jp/contests/agc066/tasks/agc066_a) | 棋盘染色后让两色格子分别靠近两种余数，模数取距离下限的两倍。交换两种余数后每格的两次代价和固定，取较省的一种 |
 
 ### 按位构造，避免互相干扰
 
@@ -110,6 +113,7 @@
 | ☐ | [CF1854A2 Dual (Hard Version)](https://codeforces.com/problemset/problem/1854/A2) | 分别核算两种统一符号方案的操作数，卡住更紧的上限 |
 | ☐ | [ARC218C Amidakuji](https://atcoder.jp/contests/arc218/tasks/arc218_c) | 交互先给出循环移位和交换前两项，用它们模拟冒泡排序，再对逆排列操作以生成目标排列 |
 | ☐ | [CF2158D Palindrome Flipping](https://codeforces.com/problemset/problem/2158/D) | 利用翻转回文段可以撤销，把起点和终点都变成全零串。先找两个相邻相同字符，再通过翻转整段让同色块向两侧扩张 |
+| ☐ | [AGC058A Make it Zigzag](https://atcoder.jp/contests/agc058/tasks/agc058_a) | 盯住最左边不满足要求的相邻对。再往右看一个元素，决定交换哪一对，保证每次至少推进两个位置 |
 
 ## 05 局部拼接构造
 
@@ -126,6 +130,7 @@
 | ☐ | [ABC326D ABC Puzzle](https://atcoder.jp/contests/abc326/tasks/abc326_d) | 先枚举满足行首约束的行，再按列首和重复字符剪枝 |
 | ☐ | [2025 ICPC 武汉 C · Not Aqre](https://qoj.ac/contest/2609#problem-C) | 小宽度单独构造，检查重复块拼接后每种颜色仍然八连通 |
 | ☐ | [CF2092D Mishkin Energizer](https://codeforces.com/problemset/problem/2092/D) | 优先补次数最少的字母。找不到允许插入它的相邻对时，先插另一个字母创造缺口，再检查两步后最多和最少次数的差 |
+| ☐ | [AGC056A Three Cells per Row and Column](https://atcoder.jp/contests/agc056/tasks/agc056_a) | 每行循环放三个连续黑格，让每列也恰好出现三次。统计跨过行尾时多出来的连通块，再交换整行把它们接回去 |
 
 ## 06 归纳构造
 

@@ -6773,5 +6773,22 @@
   "https://atcoder.jp/contests/abc318/tasks/abc318_f": ["AT", 2009, 4, "新增"],
   "https://atcoder.jp/contests/abc330/tasks/abc330_f": ["AT", 1718, 3, "新增"],
   "https://atcoder.jp/contests/abc340/tasks/abc340_f": ["AT", 1516, 3, "新增"],
-  "https://atcoder.jp/contests/abc341/tasks/abc341_g": ["AT", 2208, 4, "新增"]
+  "https://atcoder.jp/contests/abc341/tasks/abc341_g": ["AT", 2208, 4, "新增"],
+  "https://atcoder.jp/contests/agc055/tasks/agc055_a": ["AT", 1348, 2, "新增"],
+  "https://atcoder.jp/contests/agc056/tasks/agc056_a": ["AT", 1290, 2, "新增"],
+  "https://atcoder.jp/contests/agc058/tasks/agc058_a": ["AT", 1134, 2, "新增"],
+  "https://atcoder.jp/contests/agc063/tasks/agc063_c": ["AT", 2500, 4, "新增"],
+  "https://atcoder.jp/contests/agc066/tasks/agc066_a": ["AT", 2086, 4, "新增"],
+  "https://atcoder.jp/contests/agc055/tasks/agc055_b": ["AT", 2059, 4, "新增"],
+  "https://atcoder.jp/contests/agc059/tasks/agc059_a": ["AT", 1970, 4, "新增"],
+  "https://atcoder.jp/contests/agc055/tasks/agc055_c": ["AT", 2803, 4, "新增"],
+  "https://atcoder.jp/contests/agc060/tasks/agc060_a": ["AT", 1345, 2, "新增"],
+  "https://atcoder.jp/contests/agc065/tasks/agc065_b": ["AT", 2193, 4, "新增"],
+  "https://atcoder.jp/contests/agc056/tasks/agc056_c": ["AT", 2481, 4, "新增"],
+  "https://atcoder.jp/contests/agc059/tasks/agc059_b": ["AT", 1887, 4, "新增"],
+  "https://atcoder.jp/contests/agc067/tasks/agc067_a": ["AT", 2074, 4, "新增"],
+  "https://atcoder.jp/contests/agc064/tasks/agc064_b": ["AT", 1787, 3, "新增"],
+  "https://atcoder.jp/contests/agc065/tasks/agc065_a": ["AT", 1701, 3, "新增"],
+  "https://atcoder.jp/contests/agc057/tasks/agc057_b": ["AT", 1952, 4, "新增"],
+  "https://atcoder.jp/contests/agc062/tasks/agc062_c": ["AT", 2320, 4, "新增"]
 }
