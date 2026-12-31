@@ -191,12 +191,17 @@ NUMBERED_EDITION = {
     "枚举优化题单.md": "d8074b7c84e35e6b1853de124aa1ec9ffe2517581bf3a1336dd155e02845e263",
     "AdHoc题单.md": "1d393fc0712fd4e0f586552ba4ca2aa8a0aafdd5a27f9aacab56410a2bed4411"
 }
+RATED_EDITION = {
+    "数学题单.md": "e23574f890200f263488744f499bd1b4742568ab6b47a8d5ffa884473006b505",
+    "数据结构题单.md": "8c9281da8a6ca2a0f4affc14ad0bad3eaccc4755b075d8a3025b8d5c1214a2c6",
+    "字符串题单.md": "35fd307fc4c8b51d2bf79f04ec516a067a2e463a0e05cdca571eb715af266397"
+}
 REPLACEMENTS = {
     "https://judge.yosupo.jp/problem/static_range_count_distinct": "https://www.luogu.com.cn/problem/P1972",
     "https://judge.yosupo.jp/problem/range_kth_smallest": "https://www.luogu.com.cn/problem/P3834",
     "https://judge.yosupo.jp/problem/persistent_unionfind": "https://www.luogu.com.cn/problem/P3402"
 }
-EDITIONS = (PREVIOUS_EDITION, SPLIT_EDITION, TOPIC_EDITION, GRAPH_MATH_EDITION, NUMBER_THEORY_EDITION, ENUM_EDITION, MAP_EDITION, HIERARCHY_EDITION, RECENT_EDITION, ARC_EDITION, READING_EDITION, TREE_EDITION, TREE_DP_EDITION, NUMBERED_EDITION)
+EDITIONS = (PREVIOUS_EDITION, SPLIT_EDITION, TOPIC_EDITION, GRAPH_MATH_EDITION, NUMBER_THEORY_EDITION, ENUM_EDITION, MAP_EDITION, HIERARCHY_EDITION, RECENT_EDITION, ARC_EDITION, READING_EDITION, TREE_EDITION, TREE_DP_EDITION, NUMBERED_EDITION, RATED_EDITION)
 
 def upgrade_lists():
     # 跨专题移动题目时，在替换任何文件前收集全部打卡。

@@ -41,9 +41,13 @@ def snapshot(directory=None):
 
 def action(data):
     op = data['op']
-    if op in ('load', 'section', 'add', 'edit', 'move', 'delete', 'undo'):
+    if op == 'outline':
+        return editor.outline(data)
+    if op in ('saveOutline', 'load', 'section', 'add', 'edit', 'move', 'delete', 'undo'):
         token = None
-        if op == 'undo':
+        if op == 'saveOutline':
+            editor.outline(data)
+        elif op == 'undo':
             editor.undo(data['token'])
         elif op != 'load':
             token = editor.update(data)
@@ -104,7 +108,7 @@ class Handler(BaseHTTPRequestHandler):
         self.server.last = time.monotonic()
         try:
             size = int(self.headers['Content-Length'])
-            if not 0 < size < 32768:
+            if not 0 < size < 1_048_576:
                 raise ValueError('请求长度无效')
             data = json.loads(self.rfile.read(size))
             with LOCK:

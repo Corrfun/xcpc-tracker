@@ -212,6 +212,7 @@ function render(top=false){
   const manage=$('manage');
   manage.hidden=blind||!inTopic;
   manage.innerHTML=manage.hidden?'':'<span>'+esc(section||'全部小节')+'</span>'+
+    '<button class="outline" id="manageOutline">目录管理</button>'+
     '<button id="newSection">＋ 添加小节</button>'+
     (section&&data.some(r=>r.mod===view&&r.section===section)&&!visible.length?'<button id="newQuestion" class="outline">＋ 添加题目</button>':'');
   document.body.classList.toggle('blind',blind);
@@ -256,9 +257,16 @@ function reset(){
   $('q').value='';$('source').selectedIndex=$('level').selectedIndex=tab=0;
   folds.clear();current=null;render(true);
 }
-function show(html){
+function show(html,quick=false){
   $('inside').innerHTML='<div class="top">'+html;
-  if(!$('modal').open)$('modal').showModal();
+  const modal=$('modal');
+  if(!modal.open){
+    // 大列表启用原生模态会让整页重新计算 inert 状态，详情使用独立遮罩。
+    modal.classList.toggle('quick',quick);
+    if(quick)modal.show();
+    else modal.showModal();
+  }
+  modal.scrollTop=0;
   $('inside').querySelector('[data-job="url"]')?.focus({preventScroll:true});
 }
 const closeBtn='<button class="icon" data-job="close" title="关闭">'+icon('close')+'</button></div>';
@@ -276,7 +284,7 @@ function detail(r,random=false,keep=false){
     '<div class="actions"><button class="outline" data-job="done">'+icon('check')+(r.done?'取消完成':'标记完成')+'</button>'+
     '<button class="outline star '+(r.star?'on':'')+'" data-job="star">'+icon('star')+(r.star?'取消复做':'加入复做')+'</button>'+
     (blind?'':'<button class="outline" data-job="edit">编辑题目</button><button class="outline removeText" data-job="remove">删除题目</button>')+
-    (random?'<button data-job="next">换一题</button>':'')+'</div>');
+    (random?'<button data-job="next">换一题</button>':'')+'</div>',true);
 }
 function draw(){
   const pool=unique(visible.filter(r=>!r.done||tab===2||view==='stars'));
@@ -361,8 +369,9 @@ $('tabs').onclick=e=>{
   const b=e.target.closest('[data-tab]');if(!b)return;
   tab=+b.dataset.tab;render(true);
 };
-let timer;
+let lastRowClick=null;
 $('manage').onclick=e=>{
+  if(e.target.id==='manageOutline')return manageOutline();
   if(e.target.id==='newSection')editor('section',view,section);
   if(e.target.id==='newQuestion')editor('add',view,section);
 };
@@ -382,18 +391,31 @@ $('rows').onclick=e=>{
   if(e.target.id==='reset'){if(view==='stars')view='all';section=null;reset();return}
   const el=e.target.closest('[data-id]');if(!el)return;
   const r=data[+el.dataset.id],b=e.target.closest('[data-job]');
-  clearTimeout(timer);
   if(b){current=r;job(b.dataset.job,r);return}
-  if(e.detail>=2){current=r;job('url',r);return}
-  timer=setTimeout(()=>detail(r),330);
+  lastRowClick=e.detail?{x:e.clientX,y:e.clientY,time:e.timeStamp,r}:null;
+  detail(r);
 };
 $('modal').onclick=e=>{
+  // 详情立即弹出后，第二次点击会落在对话框或遮罩上。
+  const first=lastRowClick;
+  lastRowClick=null;
+  if(first&&e.detail&&current===first.r&&e.timeStamp-first.time<420&&
+      Math.hypot(e.clientX-first.x,e.clientY-first.y)<=5){
+    e.preventDefault();
+    $('modal').close();
+    return job('url',first.r);
+  }
   if(e.target===$('modal'))return $('modal').close();
   const b=e.target.closest('[data-job]');if(b)job(b.dataset.job,current);
 };
 $('modal').onclose=()=>{
+  lastRowClick=null;
   document.querySelector('.chosen')?.classList.remove('chosen');
-  if(current)document.querySelector('[data-id="'+current.id+'"]')?.classList.add('chosen');
+  if(current){
+    const row=document.querySelector('[data-id="'+current.id+'"]');
+    row?.classList.add('chosen');
+    if($('modal').classList.contains('quick'))row?.focus({preventScroll:true});
+  }
 };
 $('q').oninput=$('source').onchange=$('level').onchange=()=>{folds.clear();render(true)};
 $('blind').onclick=()=>{blind=!blind;shuffle();folds.clear();render(true)};
@@ -407,7 +429,19 @@ window.onscroll=()=>$('up').classList.toggle('visible',scrollY>420);
 $('help').onclick=()=>show(icon('keys')+'快捷键'+closeBtn+[['搜索题目','Ctrl F'],['查看详情','单击题目'],['打开题面','双击题目 / Enter'],['切换完成状态','Space'],['上下选择题目','↑ ↓'],['调整列表字号','Ctrl + / −'],['关闭详情','Esc']].map(([a,b])=>'<div class="shortcut">'+a+'<kbd>'+b+'</kbd></div>').join(''));
 document.onkeydown=e=>{
   if(drag&&e.key==='Escape'){stopDrag({pointerId:drag.id,type:'cancel'});return}
-  if($('modal').open&&$('editor'))return;
+  const modal=$('modal');
+  if(modal.open&&modal.classList.contains('quick')){
+    if(e.key==='Escape'){e.preventDefault();modal.close();return}
+    if(e.key==='Tab'){
+      const buttons=[...modal.querySelectorAll('button:enabled,input:enabled,select:enabled,textarea:enabled')];
+      if(!modal.contains(document.activeElement)||document.activeElement===(e.shiftKey?buttons[0]:buttons.at(-1))){
+        e.preventDefault();
+        (e.shiftKey?buttons.at(-1):buttons[0])?.focus();
+      }
+      return;
+    }
+  }
+  if(modal.open&&($('editor')||$('outlineForm')))return;
   if(e.ctrlKey&&['+','=','-'].includes(e.key)){e.preventDefault();zoom(scale+(e.key==='-'?-1:1));return}
   if($('modal').open){
     if(e.key===' '&&!$('removeNow')&&current&&!e.repeat&&$('inside').querySelector('h2')){e.preventDefault();job('done',current)}
@@ -432,7 +466,6 @@ document.onkeydown=e=>{
 };
 async function arrange(op,args){
   if(locked)return;
-  clearTimeout(timer);
   locked=true;
   try{
     const payload=await api(op,args);
@@ -501,7 +534,6 @@ function stopDrag(e){
 $('rows').onpointerdown=e=>{
   const handle=e.target.closest('.grip');
   if(!handle||e.button!==0||locked||drag||blind)return;
-  clearTimeout(timer);
   const row=handle.closest('.row');
   handle.setPointerCapture(e.pointerId);
   drag={row,r:data[+row.dataset.id],id:e.pointerId,x:e.clientX,y:e.clientY};
@@ -524,6 +556,120 @@ $('rows').addEventListener('keydown',e=>{
     if(saved)document.querySelector('[data-id="'+saved.id+'"] .grip')?.focus();
   });
 });
+async function manageOutline(){
+  if(locked||blind||!inTopic)return;
+  const mod=view;
+  let result;
+  locked=true;
+  try{result=await api('outline',{mod})}
+  catch(err){notify(err.message);return}
+  finally{locked=false}
+  if(view!==mod||blind||!inTopic)return;
+  const {items,rev}=result, children=new Map();
+  if(!items.length)return notify('当前专题没有章节');
+  for(const item of items){
+    if(!children.has(item.parent))children.set(item.parent,[]);
+    children.get(item.parent).push(item);
+  }
+  const currentItem=items.find(x=>x.path===section);
+  let active=currentItem||items[0],parent=active.parent;
+  const siblings=()=>children.get(parent);
+  const flatten=(id=-1)=> (children.get(id)||[]).flatMap(x=>[x,...flatten(x.id)]);
+  const number=x=>String(children.get(-1).indexOf(x)+1).padStart(2,'0');
+  const nameOf=x=>(x.parent===-1?number(x)+' ':'')+x.name.trim();
+  const pathOf=x=>x.parent===-1?nameOf(x):pathOf(items[x.parent])+sep+nameOf(x);
+  show(esc(modules[mod][0])+' · 目录管理'+closeBtn+
+    '<form id="outlineForm"><select id="scope" aria-label="选择大节或小节"></select>'+
+    '<small>拖动左侧手柄或点箭头排序，点标题编辑。保存时自动更新大节编号。</small>'+
+    '<div id="outlineList"></div>'+
+    '<label><span id="outlineLabel"></span><input id="outlineName" required maxlength="100"></label>'+
+    '<label>方法介绍<textarea id="outlineIntro" rows="3" maxlength="3000" placeholder="可选，使用纯文本"></textarea></label>'+
+    '<div role="alert"></div><div class="actions"><button type="button" class="outline" data-job="close">取消</button>'+
+    '<button class="primary" type="submit">保存目录</button></div></form>');
+  const form=$('outlineForm'),scope=$('scope'),list=$('outlineList');
+  function options(){
+    scope.innerHTML='<option value="-1">大节排序与编辑</option>'+
+      flatten().filter(x=>children.has(x.id)).map(x=>'<option value="'+x.id+'">小节 · '+esc(pathOf(x))+'</option>').join('');
+    scope.value=parent;
+  }
+  function select(item,scroll=true){
+    active=item;
+    const group=siblings();
+    list.innerHTML=group.map((x,i)=>'<div class="outlineRow'+(x===active?' selected':'')+'" data-pos="'+i+'">'+
+      '<button type="button" class="icon grip" title="拖动排序">'+icon('grip')+'</button>'+
+      '<button type="button" class="outlineTitle">'+esc(nameOf(x))+'</button>'+
+      '<button type="button" class="icon" data-shift="-1" title="上移" '+(i?'':'disabled')+'>↑</button>'+
+      '<button type="button" class="icon" data-shift="1" title="下移" '+(i===group.length-1?'disabled':'')+'>↓</button></div>').join('');
+    $('outlineLabel').textContent=parent===-1?'大节名称（无需填写编号）':'小节名称';
+    $('outlineName').value=active.name;
+    $('outlineIntro').value=active.intro;
+    if(scroll)list.querySelector('.selected').scrollIntoView({block:'nearest'});
+    options();
+  }
+  function shift(from,to){
+    const group=siblings();
+    if(from===to||to<0||to>=group.length)return;
+    const [moved]=group.splice(from,1);
+    group.splice(to,0,moved);
+    select(moved);
+  }
+  $('outlineName').oninput=e=>{
+    active.name=e.target.value;
+    list.querySelector('.selected .outlineTitle').textContent=nameOf(active);
+    options();
+  };
+  $('outlineIntro').oninput=e=>active.intro=e.target.value;
+  scope.onchange=()=>{parent=Number(scope.value);list.scrollTop=0;select(siblings()[0])};
+  list.onclick=e=>{
+    const row=e.target.closest('.outlineRow');
+    if(!row||e.target.closest('.grip'))return;
+    const index=Number(row.dataset.pos);
+    if(e.target.dataset.shift)shift(index,index+Number(e.target.dataset.shift));
+    else select(siblings()[index],false);
+  };
+  list.onpointerdown=e=>{
+    const grip=e.target.closest('.grip');
+    if(!grip||e.button!==0||locked)return;
+    const row=grip.closest('.outlineRow'),from=Number(row.dataset.pos);
+    grip.setPointerCapture(e.pointerId);
+    row.classList.add('moving');
+    let target,frame,y=e.clientY;
+    function mark(){
+      target?.classList.remove('dropAfter','dropBefore');
+      const rect=list.getBoundingClientRect();
+      if(y<rect.top+20)list.scrollTop-=6;
+      if(y>rect.bottom-20)list.scrollTop+=6;
+      target=document.elementFromPoint(rect.left+40,Math.min(rect.bottom-4,Math.max(rect.top+4,y)))?.closest('.outlineRow');
+      if(target&&target!==row)target.classList.add(+target.dataset.pos>from?'dropAfter':'dropBefore');
+      frame=requestAnimationFrame(mark);
+    }
+    grip.onpointermove=ev=>{y=ev.clientY;if(!frame)mark()};
+    grip.onpointerup=grip.onpointercancel=grip.onlostpointercapture=ev=>{
+      cancelAnimationFrame(frame);
+      grip.onpointermove=grip.onpointerup=grip.onpointercancel=grip.onlostpointercapture=null;
+      row.classList.remove('moving');
+      target?.classList.remove('dropAfter','dropBefore');
+      if(ev.type==='pointerup'&&target)shift(from,Number(target.dataset.pos));
+    };
+  };
+  form.onsubmit=async e=>{
+    e.preventDefault();
+    if(locked)return;
+    locked=true;
+    const alert=form.querySelector('[role=alert]');
+    form.inert=true;
+    try{
+      const entries=flatten().map(({id,name,intro})=>({id,name,intro}));
+      install(await api('saveOutline',{mod,rev,items:entries}));
+      section=currentItem?pathOf(currentItem):null;
+      folds.clear();$('modal').close();render();
+      $('nav').querySelector('.active')?.scrollIntoView({block:'nearest'});
+      notify('目录已保存');
+    }catch(err){alert.textContent=err.message}
+    finally{locked=false;form.inert=false}
+  };
+  select(active);
+}
 function install(payload){
   if(!payload.directory||!('undo' in payload))throw Error('请关闭旧窗口，重新双击题单打卡.pyw 启动新版。');
   directory=payload.directory;
@@ -536,7 +682,6 @@ function install(payload){
 }
 function editor(op,mod,path,r=null){
   if(locked||blind)return;
-  clearTimeout(timer);
   const creating=op==='section', editing=op==='edit';
   const title=creating?'添加小节':editing?'编辑题目':'添加题目';
   const chapters=directory[mod].filter(s=>!s.includes(sep));

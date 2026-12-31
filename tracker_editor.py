@@ -1,5 +1,6 @@
 """题单编辑。沿用 Markdown 正文和链接进度，手动难度与平台快照分开保存。"""
 import json
+import hashlib
 import os
 import re
 import tempfile
@@ -157,6 +158,77 @@ def arrange(data, path, raw, lines, start, end):
         return token
 
 
+
+def outline(data):
+    """按标题切块，编辑范围止于相关阅读、表格或下一标题。"""
+    path = core.ROOT / (core.MODULES[data['mod']]+'.md')
+    raw = path.read_bytes()
+    rev = hashlib.sha256(raw).hexdigest()
+    nl = '\r\n' if b'\r\n' in raw else '\n'
+    lines = raw.decode().splitlines(keepends=True)
+    starts = [(i, name) for i,(name,heading) in enumerate(core.sections(lines)) if heading]
+    items, blocks, stack = [], [], []
+    for idx, (start, section) in enumerate(starts):
+        end = starts[idx+1][0] if idx+1 < len(starts) else len(lines)
+        prefix, name = lines[start].rstrip('\r\n').split(' ',1)
+        depth = len(prefix)-2
+        if depth > len(stack):
+            raise ValueError('请先补全缺失的上级标题。')
+        stack = stack[:depth]
+        parent = stack[-1] if stack else -1
+        stack.append(idx)
+        stop = next((i for i in range(start+1,end)
+                     if lines[i].startswith(('|','相关阅读','#'))), end)
+        intro = ''.join(lines[start+1:stop]).strip().replace('\r\n','\n')
+        if depth == 0:
+            name = re.sub(r'^\d+ +','',name)
+        items.append(dict(id=idx,parent=parent,name=name,intro=intro,path=section))
+        blocks.append((start,end,stop,prefix))
+    if data['op']=='outline':
+        return dict(items=items,rev=rev)
+    if data.get('rev')!=rev:
+        raise ValueError(STALE)
+    order = data['items']
+    if not items or sorted(x['id'] for x in order)!=list(range(len(items))):
+        raise ValueError(STALE)
+    parts = [''.join(lines[:starts[0][0]])]
+    stack, seen, number = [], set(), 0
+    for item in order:
+        idx = item['id']
+        old = items[idx]
+        start,end,stop,prefix = blocks[idx]
+        depth = len(prefix)-2
+        stack = stack[:depth]
+        if len(stack)!=depth or (stack[-1] if stack else -1)!=old['parent']:
+            raise ValueError('只能在同一上级下调整顺序。')
+        stack.append(idx)
+        name = field(item,'name',100)
+        key = (old['parent'],name)
+        if key in seen or name.startswith('#') or '›' in name:
+            raise ValueError('标题不能重复、以 # 开头或包含 ›。')
+        seen.add(key)
+        if not depth:
+            number += 1
+            name = f'{number:02} {name}'
+        intro = item['intro'].strip().replace('\r\n','\n')
+        if intro != old['intro']:
+            if len(intro)>3000 or any(s.startswith(('#','|','相关阅读')) for s in intro.splitlines()):
+                raise ValueError('介绍不能插入标题、表格或阅读链接。')
+            intro = intro.replace('$','')
+            body = nl + (intro.replace('\n',nl)+nl*2 if intro else '') + ''.join(lines[stop:end])
+        else:
+            body = ''.join(lines[start+1:end])
+        block = prefix+' '+name+nl+body
+        if len(parts)<len(order) and not block.endswith(nl*2):
+            block = block.rstrip('\r\n')+nl*2
+        parts.append(block)
+    result = ''.join(parts)
+    # 排序与改名不能增删题目、改勾选或拆开原来的表格。
+    if sorted(core.ROW.findall(result)) != sorted(core.ROW.findall(raw.decode())):
+        raise ValueError('题目行发生变化，未写入。')
+    replace(path, raw, result.encode())
+
+
 def update(data):
     mod, section, op = data['mod'], data['section'], data['op']
     path = core.ROOT / (core.MODULES[mod]+'.md')
@@ -179,14 +251,14 @@ def update(data):
             raise ValueError('请选择一级章节，小节名不能含 › 或以 # 开头。')
         if any(h == section+' › '+name for _, h in headings):
             raise ValueError('这个章节下已有同名小节。')
-        intro = field(data, 'intro', 500, True)
+        intro = field(data, 'intro', 500, True).replace('$','')
         if intro.startswith(('#', '相关阅读')):
             raise ValueError('介绍不能以标题标记或相关阅读开头。')
         text = '### '+name+'\n\n'+(intro+'\n\n' if intro else '')+TABLE+'\n\n'
         lines.insert(end, ('' if not lines[end-1].strip() else (nl if lines[end-1].endswith('\n') else nl*2))+text.replace('\n', nl))
     else:
         title = field(data, 'title', 300)
-        tip = field(data, 'tip', 1500, True)
+        tip = field(data, 'tip', 1500, True).replace('$','')
         level = data.get('level')
         url = field(data, 'url', 2048)
         old = data.get('old') if op == 'edit' else None

@@ -93,7 +93,7 @@ select{padding:0 7px 0 10px}
 .blind #table{--grid:68px minmax(0,1fr) 68px}
 .blind .grid>:nth-child(3),.blind .grid>:nth-child(4){display:none}
 dialog{background:var(--paper);color:var(--ink);border:none;border-radius:18px;padding:25px;width:min(510px,94vw);box-shadow:0 25px 85px #05102640}
-dialog::backdrop,#shade{background:#0e1d4259;backdrop-filter:blur(3px)}
+dialog::backdrop,#shade{background:#0e1d426b}
 dialog .top{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13px}
 dialog .top button{margin-left:auto}
 dialog h2{margin:15px 0;font-size:21px}
@@ -260,3 +260,26 @@ body.dragging,body.dragging *{cursor:grabbing!important;user-select:none}
   .badge{max-width:76px;white-space:normal}
   .title{padding-right:5px}
 }
+
+#outlineForm{display:grid;gap:12px;padding-top:12px}
+#outlineForm small{color:var(--muted)}
+#outlineForm label{font-weight:600;font-size:13px}
+#outlineForm input,#outlineForm textarea,#scope{display:block;width:100%;font:inherit;font-size:14px;font-weight:400;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:9px;padding:9px 11px;outline-color:var(--accent)}
+#scope{height:40px}
+#outlineForm input,#outlineForm textarea{margin-top:4px}
+#outlineForm textarea{resize:vertical}
+#outlineList{max-height:clamp(125px,31vh,310px);overflow:auto;border:1px solid var(--line);border-radius:10px;overscroll-behavior:contain}
+.outlineRow{display:flex;align-items:center;gap:2px;padding:2px 5px}
+.outlineRow .outlineTitle{flex:1;min-width:0;overflow:hidden;display:block;text-align:left;text-overflow:ellipsis;padding:0 4px}
+.outlineRow .icon{font-size:17px;width:30px}
+.outlineRow.selected{background:var(--pale);color:var(--accent);font-weight:600}
+.outlineRow button:hover{background:var(--pale)}
+.outlineRow button:disabled{opacity:.23}
+#outlineForm [role=alert]{color:#d84a59}
+#outlineForm [role=alert]:empty{display:none}
+#outlineForm .actions{justify-content:flex-end;margin-top:0}
+#modal:has(#outlineForm){width:min(560px,96vw)}
+@media(max-width:530px){#manage span{flex-basis:100%}#manage button{padding-inline:8px}}
+
+#modal.quick[open]{position:fixed;z-index:20;inset:0;display:flex;align-items:flex-start;margin:0;width:100%;height:100%;max-width:none;max-height:none;padding:12px;overflow:auto;overscroll-behavior:contain;background:#0e1d426b;border-radius:0;box-shadow:none}
+.quick #inside{margin:auto;width:min(510px,100%);min-width:0;overflow-wrap:anywhere;background:var(--paper);padding:clamp(17px,4vw,25px);border-radius:18px;box-shadow:0 16px 56px #05102633}
