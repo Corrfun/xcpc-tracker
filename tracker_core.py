@@ -156,18 +156,30 @@ READING_EDITION = {
     "枚举优化题单.md": "547e8a320c48e6fd5547e3f9e54c80a801f39e76c6b2381e678fce7efc707d3f",
     "AdHoc题单.md": "c210dbff480d8d1ea85ddf55c694f8b93d372e3adc948d412623dbe0ce1a81ea"
 }
+TREE_EDITION = {
+    "AdHoc题单.md": "7236791819fdb995bdca53f12aa53e08f3bf947e5339d647f6936614a9188662",
+    "动态规划题单.md": "c46b8cfec3a82e1089f5f003b769cdf426e7706d8359ff6f128a0310031234db",
+    "图论题单.md": "d9b4b5e6166d09f98302ebf348c626bc0e5a91278ea51c6e4d600ed68eb477dd",
+    "字符串题单.md": "e9e38eab15bb388a563324b7cbdbbbdc80a0298b30647d1217242c68476f6f23",
+    "数学题单.md": "a7ed7f7e84b248d55c1acf5bda326c5d791ed8e0c60338c15c258f0cf55f7feb",
+    "数据结构题单.md": "31ffd154920ef6c9a6068e6a98a6b24539d4e2a535d8ce29af6fdd0eff0fbb99",
+    "枚举优化题单.md": "9fcfc802f56c12ff2d24047fa95d4b730c4ab7dcd961b5cb8bb12098606faed8",
+    "计算几何题单.md": "81d76a718abf3b27accfa23a6fb87aeac4bc367f1c6f46bef13cb47986211d0c",
+    "贪心题单.md": "831ad1aebc91618835d21c34980216e4a04006b22c975f5599e4d16787fe668c"
+}
 REPLACEMENTS = {
     "https://judge.yosupo.jp/problem/static_range_count_distinct": "https://www.luogu.com.cn/problem/P1972",
     "https://judge.yosupo.jp/problem/range_kth_smallest": "https://www.luogu.com.cn/problem/P3834",
     "https://judge.yosupo.jp/problem/persistent_unionfind": "https://www.luogu.com.cn/problem/P3402"
 }
-EDITIONS = (PREVIOUS_EDITION, SPLIT_EDITION, TOPIC_EDITION, GRAPH_MATH_EDITION, NUMBER_THEORY_EDITION, ENUM_EDITION, MAP_EDITION, HIERARCHY_EDITION, RECENT_EDITION, ARC_EDITION, READING_EDITION)
+EDITIONS = (PREVIOUS_EDITION, SPLIT_EDITION, TOPIC_EDITION, GRAPH_MATH_EDITION, NUMBER_THEORY_EDITION, ENUM_EDITION, MAP_EDITION, HIERARCHY_EDITION, RECENT_EDITION, ARC_EDITION, READING_EDITION, TREE_EDITION)
 
 def upgrade_lists():
     # 跨专题移动题目时，在替换任何文件前收集全部打卡。
     done = {m[3] for stem in MODULES.values() if (ROOT / (stem + '.md')).exists()
             for m in ROW.finditer((ROOT / (stem + '.md')).read_text('utf8')) if m[1] == '☑'}
     done.update(new for old,new in REPLACEMENTS.items() if old in done)
+    pending = {}
     for filename in set().union(*EDITIONS):
         path = ROOT / filename
         if not path.is_file():
@@ -178,6 +190,25 @@ def upgrade_lists():
         if hashlib.sha256(template.encode('utf8')).hexdigest() not in (version.get(filename) for version in EDITIONS):
             continue
         fresh = (BASE / 'examples' / filename).read_text('utf8')
+        pending[path] = (original, text, fresh)
+
+    # 若迁入题单被手改且缺少迁移题，保留原题单，避免丢题和进度。
+    if not pending:
+        return
+    bundled = {m[3] for p in (BASE / 'examples').glob('*题单.md')
+               for m in ROW.finditer(p.read_text('utf8'))}
+    while pending:
+        available = {m[3] for p in (ROOT / (stem + '.md') for stem in MODULES.values()) if p.exists()
+                     for m in ROW.finditer(pending[p][2] if p in pending else p.read_text('utf8'))}
+        missing = bundled - available
+        blocked = [p for p, (_, text, _) in pending.items()
+                   if any(REPLACEMENTS.get(m[3], m[3]) in missing for m in ROW.finditer(text))]
+        if not blocked:
+            break
+        for path in blocked:
+            del pending[path]
+
+    for path, (original, _, fresh) in pending.items():
         updated = ROW.sub(lambda m: m[0].replace('☐', '☑', 1) if m[3] in done else m[0], fresh)
         with tempfile.NamedTemporaryFile(dir=ROOT, delete=False) as f:
             tmp = Path(f.name)
