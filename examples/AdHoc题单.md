@@ -139,6 +139,7 @@
 | ☐ | [2025 ICPC 武汉 C · Not Aqre](https://qoj.ac/contest/2609#problem-C) | 小宽度单独构造，检查重复块拼接后每种颜色仍然八连通 |
 | ☐ | [CF2092D Mishkin Energizer](https://codeforces.com/problemset/problem/2092/D) | 优先补次数最少的字母。找不到允许插入它的相邻对时，先插另一个字母创造缺口，再检查两步后最多和最少次数的差 |
 | ☐ | [AGC056A Three Cells per Row and Column](https://atcoder.jp/contests/agc056/tasks/agc056_a) | 每行循环放三个连续黑格，让每列也恰好出现三次。统计跨过行尾时多出来的连通块，再交换整行把它们接回去 |
+| ☐ | [AGC041C Domino Quality](https://atcoder.jp/contests/agc041/tasks/agc041_c) | 先搜出若干种小方阵，让每行每列接触的骨牌数相同。质量相同的方阵可以沿对角线拼接，再证明这些边长足以覆盖目标规模 |
 
 ## 06 归纳构造
 

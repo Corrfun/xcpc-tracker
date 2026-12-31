@@ -270,12 +270,21 @@ AGC_047_EDITION = {
     "AdHoc题单.md": "f4184b0789791b35d48c0d16c40d8e21c77f6bf1faffb2c89410dfd1e53216c7",
     "计算几何题单.md": "26e1a38924deaf4d10668fb7d9e2b2ab932ee38975b72114f9d77e6f2a7e2ae6"
 }
+AGC_040_EDITION = {
+    "贪心题单.md": "12f414802f211bccb6be337d5ea0c0c9a64919ca9cdfdc7eaf3f9da79b5ab61c",
+    "数学题单.md": "94a428e20c5c8a8d6699cdd1f698d07a6dba81ac31fcfc2e98f007bdcb743843",
+    "AdHoc题单.md": "16b4b8b776584ba95ddb9f66ffadc554f400ece5b10697f961803d92fcd66945",
+    "博弈论题单.md": "794d3b4bf63a5c5c5bcd81955ed4ef5b7282525917143f2cb2eee03e71e75cc5",
+    "图论题单.md": "177d1baa229d69f26ee39ad9715b8a9d24dcea69e750713f4abfd86cbea23c83",
+    "枚举优化题单.md": "74e1f60319e53a3787beaa83b0d75639c94575e81862d4f5ec53d6e0d968c272",
+    "动态规划题单.md": "9cba30e41775d388e2cfccb18a2b1b264f2f4790345dca5c174e992ab254e2e7"
+}
 REPLACEMENTS = {
     "https://judge.yosupo.jp/problem/static_range_count_distinct": "https://www.luogu.com.cn/problem/P1972",
     "https://judge.yosupo.jp/problem/range_kth_smallest": "https://www.luogu.com.cn/problem/P3834",
     "https://judge.yosupo.jp/problem/persistent_unionfind": "https://www.luogu.com.cn/problem/P3402"
 }
-EDITIONS = (PREVIOUS_EDITION, SPLIT_EDITION, TOPIC_EDITION, GRAPH_MATH_EDITION, NUMBER_THEORY_EDITION, ENUM_EDITION, MAP_EDITION, HIERARCHY_EDITION, RECENT_EDITION, ARC_EDITION, READING_EDITION, TREE_EDITION, TREE_DP_EDITION, NUMBERED_EDITION, RATED_EDITION, NEXT_EDITION, CF_AT_EDITION, CF_2070_EDITION, ABC_360_EDITION, CF_GAMES_EDITION, ABC_310_EDITION, AGC_055_EDITION, AGC_069_EDITION, AGC_047_EDITION)
+EDITIONS = (PREVIOUS_EDITION, SPLIT_EDITION, TOPIC_EDITION, GRAPH_MATH_EDITION, NUMBER_THEORY_EDITION, ENUM_EDITION, MAP_EDITION, HIERARCHY_EDITION, RECENT_EDITION, ARC_EDITION, READING_EDITION, TREE_EDITION, TREE_DP_EDITION, NUMBERED_EDITION, RATED_EDITION, NEXT_EDITION, CF_AT_EDITION, CF_2070_EDITION, ABC_360_EDITION, CF_GAMES_EDITION, ABC_310_EDITION, AGC_055_EDITION, AGC_069_EDITION, AGC_047_EDITION, AGC_040_EDITION)
 
 def upgrade_lists():
     # 跨专题移动题目时，在替换任何文件前收集全部打卡。
@@ -422,6 +431,6 @@ def editorials(folder=ROOT):
         raw=json.loads((BASE/'examples/外站题解.json').read_text('utf8'))
         raw.update(json.loads((folder/'外站题解.json').read_text('utf8')))
         return {k:v for k,v in raw.items() if isinstance(v,str) and
-                re.fullmatch(r'https://(?:atcoder\.jp/contests/[a-z0-9_]+/editorial(?:/\d+)?|www\.luogu\.com\.cn/problem/solution/P\d+|codeforces\.com/blog/entry/\d+)',v)}
+                re.fullmatch(r'https://(?:img\.atcoder\.jp/agc[0-9]{3}/editorial\.pdf#page=[1-9][0-9]*|atcoder\.jp/contests/[a-z0-9_]+/editorial(?:/\d+)?|www\.luogu\.com\.cn/problem/solution/P\d+|codeforces\.com/blog/entry/\d+)',v)}
     except (OSError,ValueError,AttributeError):
         return {}
