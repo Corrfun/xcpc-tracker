@@ -35,6 +35,7 @@
 | ☐ | [CF2252D Array Replacement](https://codeforces.com/problemset/problem/2252/D) | 修改一个数等价于交换两侧差分，只有同奇偶差分能换，在每个连续同奇偶段内排序 |
 | ☐ | [ARC216A Reversi 3](https://atcoder.jp/contests/arc216/tasks/arc216_a) | 先取相邻异或，再翻转偶数位，把操作变成交换相邻的 01，检查首位并按顺序配对所有 1 |
 | ☐ | [ARC203B Swap If Equal Sum](https://atcoder.jp/contests/arc203/tasks/arc203_b) | 交换等和区间保持总和，找能将两个串化到同一标准形的局部交换，单独检查 1 不足两个的情形 |
+| ☐ | [AGC052B Tree Edges XOR](https://atcoder.jp/contests/agc052/tasks/agc052_b) | 把边权写成两端点权的异或。利用点数为奇数，把全部点权的异或固定成零，这时一次操作正好交换相邻两点的权值 |
 
 ### 交换后仍然绑定的关系
 
@@ -106,6 +107,7 @@
 | ☐ | [CF1630A And Matching](https://codeforces.com/problemset/problem/1630/A) | 利用互补数配对清空按位与，只改少数几对补出目标 |
 | ☐ | [2024 CCPC 哈尔滨 A · Build a Computer](https://qoj.ac/contest/1817#problem-A) | 沿区间两端的二进制前缀分叉。一旦剩余位可以任填，就让相同剩余长度的路径共用一段子图 |
 | ☐ | [AGC081B Simultaneous Reflection](https://atcoder.jp/contests/agc081/tasks/agc081_b) | 把多次反射写成初始坐标带符号再加两倍的交错和。所有对象共用一串反射中心，各自按二进制里连续的一选择参与哪些轮次 |
+| ☐ | [AGC050A AtCoder Jumper](https://atcoder.jp/contests/agc050/tasks/agc050_a) | 让每次点击对应二进制末尾追加零或一，再对页数取模。固定步数后所有可达编号覆盖一段连续整数，用区间长度证明能到任意页 |
 
 ### 把操作次数压到上限内
 
@@ -149,6 +151,7 @@
 | ☐ | [ARC227B Know Your Place](https://atcoder.jp/contests/arc227/tasks/arc227_b) | 暂时移走所有最大值，递归排好更小的数，再把最大值整批插到满足左侧较小元素个数的位置 |
 | ☐ | [2026 ICPC 西安 J · Journey](https://qoj.ac/contest/4593#problem-J) | 首字符匹配相邻或末尾，连边后把剩下的两个单次出现值合并，保持每个值出现两次 |
 | ☐ | [CF1304D Shortest and Longest LIS](https://codeforces.com/problemset/problem/1304/D) | 按连续不等号分段，固定一段极值后让剩余位置仍能用连续值域构造 |
+| ☐ | [AGC080B Equally Binary Tree](https://atcoder.jp/contests/agc080/tasks/agc080_b) | 复制一棵较小的树并整体平移权值，再交换两棵树上半部分对应的层。按高度奇偶处理根的权值，使每条根叶路径的增量尽量一致 |
 
 ## 07 交互题
 
